@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { PracticeCompletion } from "@/app/components/practice-completion";
-import { LessonRecorder } from "@/app/learn/lesson-audio";
+import { LessonRecorder, type RecordingState } from "@/app/learn/lesson-audio";
 import { diningCopy } from "@/lib/dining-i18n";
 import { dictionaries, type Locale } from "@/lib/i18n";
 import type { Level } from "@/lib/learner";
 import { feedbackModes, maxLearnerText, maxPracticeTurns, type PracticeKind, type PracticeSession } from "@/lib/practice";
 import { researchCopy } from "@/lib/research-i18n";
 import { practiceCopy } from "@/lib/practice-i18n";
+import { PartnerPresence, type PartnerActivity } from "./partner-presence";
 
 type Props = {
   locale: Locale;
@@ -58,6 +59,8 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
   const [resumeId, setResumeId] = useState<string>();
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [thinking, setThinking] = useState(false);
+  const [mic, setMic] = useState<RecordingState>("idle");
   const [error, setError] = useState("");
   const [draft, setDraft] = useState("");
   const [recording, setRecording] = useState<Blob>();
@@ -65,13 +68,15 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
   const [revisionReply, setRevisionReply] = useState(false);
   const [transcriptionId, setTranscriptionId] = useState<string>();
   const [recognizing, setRecognizing] = useState(false);
-  const [playing, setPlaying] = useState(false);
+  const [loadingAudio, setLoadingAudio] = useState(false);
+  const [playback, setPlayback] = useState<"idle" | "buffering" | "speaking">("idle");
   const [hasAudio, setHasAudio] = useState(false);
   const [summaryError, setSummaryError] = useState(false);
   const [recordingKey, setRecordingKey] = useState(0);
   const transcript = useRef<HTMLOListElement>(null);
   const player = useRef<HTMLAudioElement>(null);
   const clips = useRef(new Map<string, Blob>());
+  const audioRequest = useRef<AbortController | null>(null);
   const audioUrl = useRef<string | undefined>(undefined);
   const active = useRef(false);
   const operation = useRef(false);
@@ -102,6 +107,7 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
     return () => {
       cancelled = true;
       active.current = false;
+      audioRequest.current?.abort();
       if (audioUrl.current) URL.revokeObjectURL(audioUrl.current);
     };
   }, [key]);
@@ -117,8 +123,11 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
   }
 
   async function playReply(id: string, position: number, rate: number, automatic = false) {
-    if (!voice.tts || playing) return;
-    setPlaying(true);
+    if (!voice.tts || audioRequest.current) return;
+    const controller = new AbortController();
+    audioRequest.current = controller;
+    player.current?.pause();
+    setLoadingAudio(true);
     setError("");
     try {
       const clipKey = `${id}:${position}`;
@@ -128,6 +137,7 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ id, position }),
+          signal: controller.signal,
         });
         if (!response.ok) throw new PracticeError(response.status);
         clip = await response.blob();
@@ -137,7 +147,7 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
         clips.current.set(clipKey, clip);
       }
       const element = player.current;
-      if (!element) return;
+      if (!element || controller.signal.aborted) return;
       if (audioUrl.current) URL.revokeObjectURL(audioUrl.current);
       audioUrl.current = URL.createObjectURL(clip);
       element.src = audioUrl.current;
@@ -145,19 +155,25 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
       element.preservesPitch = true;
       setHasAudio(true);
       await element.play().catch((error: unknown) => {
-        if (!(automatic && error instanceof DOMException && error.name === "NotAllowedError")) throw error;
+        const interrupted = error instanceof DOMException && (
+          error.name === "AbortError" || (automatic && error.name === "NotAllowedError")
+        );
+        if (!interrupted) throw error;
       });
     } catch (error) {
-      if (active.current) setError(explain(error, true));
+      if (active.current && !controller.signal.aborted) setError(explain(error, true));
     } finally {
-      if (active.current) setPlaying(false);
+      if (audioRequest.current === controller) audioRequest.current = null;
+      if (active.current && !controller.signal.aborted) setLoadingAudio(false);
     }
   }
 
-  async function run(action: string, fields: object = {}) {
+  async function run(action: string, fields: Record<string, unknown> = {}) {
     if (operation.current) return;
     operation.current = true;
     setBusy(true);
+    setThinking(action === "reply" || (action === "finish" && fields.withSummary === true && Boolean(session?.turns.length)));
+    if (action === "reply" || action === "finish") player.current?.pause();
     setError("");
     try {
       const updated = await requestPractice({ action, id: session?.id, revision: session?.revision, ...fields });
@@ -198,13 +214,17 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
       setError(explain(error));
     } finally {
       operation.current = false;
-      if (active.current) setBusy(false);
+      if (active.current) {
+        setBusy(false);
+        setThinking(false);
+      }
     }
   }
 
   async function transcribe() {
     if (!session || !recording || operation.current) return;
     operation.current = true;
+    player.current?.pause();
     setRecognizing(true);
     setError("");
     try {
@@ -235,15 +255,30 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
     if (draft.trim()) void run("reply", { learner: draft.trim(), transcriptionId, revisionReply });
   }
 
-  const unavailable = busy || recognizing || playing;
+  const controlsBusy = busy || recognizing || loadingAudio;
+  const unavailable = controlsBusy || mic !== "idle";
+  const showPartner = kind !== "topic";
+  let activity: PartnerActivity = "ready";
+  if (mic === "recording") activity = "listening";
+  else if (mic === "requesting") activity = "permission";
+  else if (recognizing) activity = "recognizing";
+  else if (thinking) activity = "thinking";
+  else if (playback === "speaking") activity = "speaking";
+  else if (loadingAudio || playback === "buffering") activity = "buffering";
+
   const audio = (
-    <audio ref={player} controls hidden={!hasAudio} aria-label={t.play} onError={() => setError(t.speechError)} />
+    <audio ref={player} controls={!unavailable} hidden={!hasAudio} aria-label={t.play}
+      onPlaying={(event) => { if (!event.currentTarget.paused) setPlayback("speaking"); }}
+      onWaiting={(event) => { if (!event.currentTarget.paused) setPlayback("buffering"); }}
+      onPause={() => setPlayback("idle")} onEnded={() => setPlayback("idle")}
+      onEmptied={() => setPlayback("idle")} onError={() => { setPlayback("idle"); setError(t.speechError); }} />
   );
   const role = kind === "topic" ? t.waiter : t.partner;
   const turnLimit = (session?.turns.length ?? 0) >= maxPracticeTurns;
   if (!session) {
     return (
       <section className="panel practice-panel">
+        {showPartner && <PartnerPresence locale={locale} activity={activity} />}
         {topic}
         <p>{t.disclosure} <Link href="/research" className="back">{researchCopyForLocale.consent}</Link></p>
         {canAutoplay && <p>{t.callDescription}</p>}
@@ -269,6 +304,7 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
           audioUrl.current = undefined;
           setSession(undefined);
           setHasAudio(false);
+          setPlayback("idle");
           setError("");
         }}>{t.again}</button>
         <Link className="lesson-secondary" href={kind === "topic" ? "/talk" : "/topics"}>
@@ -290,14 +326,18 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
   }
 
   return (
-    <section className="panel practice-panel">
-      <p className="status">HSK {session.level}</p>
-      <label className="practice-mode">
-        {t.feedbackMode}
-        <select value={session.mode} disabled={unavailable} onChange={(event) => run("mode", { mode: event.target.value })}>
-          {feedbackModes.map((mode) => <option key={mode} value={mode}>{t.modes[mode]}</option>)}
-        </select>
-      </label>
+    <section className={`panel practice-panel${showPartner ? " practice-with-partner" : ""}`}>
+      {showPartner && <PartnerPresence locale={locale} activity={activity}
+        pause={playback !== "idle" ? () => player.current?.pause() : undefined} />}
+      <div className="practice-session-options">
+        <p className="status">HSK {session.level}</p>
+        <label className="practice-mode">
+          {t.feedbackMode}
+          <select value={session.mode} disabled={unavailable} onChange={(event) => run("mode", { mode: event.target.value })}>
+            {feedbackModes.map((mode) => <option key={mode} value={mode}>{t.modes[mode]}</option>)}
+          </select>
+        </label>
+      </div>
       <ol className="practice-transcript" aria-live="polite" ref={transcript}>
         <li>
           <strong>{role}</strong>
@@ -320,15 +360,18 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
       {audio}
 
       {voice.asr && !turnLimit ? (
-        <fieldset disabled={unavailable} className="practice-record">
-          <LessonRecorder key={recordingKey} t={diningCopy[locale]} onRecordingStart={() => player.current?.pause()} onRecorded={setRecording} />
-          {recording && <button type="button" className="lesson-secondary" onClick={transcribe}>{t.transcribe}</button>}
+        <fieldset disabled={controlsBusy} className="practice-record">
+          <LessonRecorder key={recordingKey} t={diningCopy[locale]} onRecordingStart={() => {
+            player.current?.pause();
+            setRecording(undefined);
+          }} onRecorded={setRecording} onStateChange={setMic}
+            extraAction={recording && <button type="button" className="lesson-secondary" onClick={transcribe}>{t.transcribe}</button>} />
         </fieldset>
       ) : !voice.asr && <p className="status">{t.noRecognition}</p>}
       {!voice.tts && <p className="status">{t.noPlayback}</p>}
       {transcriptionId && <p role="status">{t.transcriptReady}</p>}
       {researchStatus !== "off" && <p role="status">{researchCopyForLocale[researchStatus]}</p>}
-      {recognizing && <p role="status">{t.listening}</p>}
+      {!showPartner && recognizing && <p role="status">{t.listening}</p>}
       {turnLimit ? <p>{t.max}</p> : (
         <form method="post" className="preferences lesson-reply" onSubmit={submit}>
           <label htmlFor="practice-message">{t.message}</label>

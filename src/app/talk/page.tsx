@@ -5,6 +5,7 @@ import { getViewer } from "@/lib/preferences";
 import { practiceCopy } from "@/lib/practice-i18n";
 import { practiceServices } from "@/lib/practice-provider";
 import { PracticeAccess } from "../practice/access";
+import { PartnerPresence } from "../practice/partner-presence";
 import { Conversation } from "../practice/conversation";
 
 export default async function TalkPage({ searchParams }: { searchParams: Promise<{ mode?: string }> }) {
@@ -15,7 +16,7 @@ export default async function TalkPage({ searchParams }: { searchParams: Promise
   const p = practiceCopy[locale];
   const services = practiceServices();
   return (
-    <section className="subpage lesson practice">
+    <section className="subpage lesson practice talk-page">
       <Link className="back" href="/">{t.back}</Link>
       <h1>{t.modes.talk.title}</h1>
       <nav className="lesson-options" aria-label={t.modes.talk.title}>
@@ -24,7 +25,9 @@ export default async function TalkPage({ searchParams }: { searchParams: Promise
       </nav>
       {user && services.model
         ? <Conversation key={`${kind}-${level}`} level={level} kind={kind} viewerKey={user.id} locale={locale} voice={services} />
-        : <PracticeAccess locale={locale} account={Boolean(user)} configured={accountsEnabled && services.model} />}
+        : <PracticeAccess locale={locale} account={Boolean(user)} configured={accountsEnabled && services.model}>
+            <PartnerPresence locale={locale} activity="unavailable" />
+          </PracticeAccess>}
     </section>
   );
 }

@@ -1,6 +1,6 @@
 # 中文伴 · Speak Chinese with AI
 
-面向成人学习者的独立普通话学习网站。当前完成阶段 6。网站提供 HSK 1–3 餐厅课程、AI 对话、个人生词库、学习进度及按分配权限开放的教师后台。
+面向成人学习者的独立普通话学习网站。当前完成阶段 7。网站提供 HSK 1–3 餐厅课程、AI 对话、个人生词库、学习进度及按分配权限开放的教师后台。
 
 ## 访客模式
 
@@ -98,6 +98,10 @@ npm run teacher:access -- assign teacher@example.test learner@example.test
 - 兼容存储可设置 `RESEARCH_S3_ENDPOINT` 和 `RESEARCH_S3_PATH_STYLE=true`。AWS 可以使用常规 IAM 身份；兼容存储可使用环境变量中的访问密钥。
 - 应用身份需要在该桶的 `research/` 前缀读、写、删对象。录音不会写入 Web 公共目录，教师端通过本站鉴权接口播放。
 
+## AI 伙伴与移动端
+
+「自由交流」的语音聊天和电话式练习共用一张为项目生成的约 11 KB 的 WebP 伙伴插图。界面显示等待麦克风授权、正在听、正在转录、正在思考、正在准备语音、正在说话等状态。录音状态由 MediaRecorder 事件触发，转录、模型等待和语音准备跟随实际网络请求，播放状态跟随浏览器音频事件。播放暂停、结束或失败后相应恢复。电话自动播放被浏览器限制时，可手动播放。移动端保留紧凑的伙伴状态区、可滚动对话和就近的录音与转录操作。
+
 ## 构建、检查与运行
 
 ```bash
@@ -133,6 +137,7 @@ npm start
 | `src/app/api/learning/`、`src/lib/learning-store.ts` | 收藏、复习调度、课程保存及进度查询 |
 | `src/app/teacher/`、`src/app/api/teacher/` | 教师工作台、范围鉴权、原始录音播放与下载 |
 | `src/app/research/`、`src/lib/research.ts`、`src/lib/research-storage.ts` | 授权、原始录音和私有对象存储 |
+| `src/app/practice/partner-presence.tsx`、`public/images/partner/` | 自由交流伙伴形象和事件驱动状态显示 |
 | `src/app/components/practice-completion.tsx` | 三个学习入口共享的完成组件 |
 | `public/images/dining/`、`public/audio/dining/` | 课程配图、普通话示范 MP3 和音色来源的许可文件 |
 | `public/images/` | 三张为本项目生成的首页照片风格配图 |
@@ -143,4 +148,4 @@ npm start
 - 正式目标词按大纲词汇表编号核对。一级为茶（17）、米饭（125）、面条儿（127），二级为还是（352）、鱼（483），三级为菜单（545）、碗（869）、一共（923）。
 - 课程图片从用户提供的旧 Coze 备份 `public/images/dining/` 选取并压缩为 WebP。示范音频离线使用 MeloTTS Chinese/English 的普通话合成音色生成，来源及 MIT 许可见 `public/audio/dining/MELOTTS-LICENSE.txt`。音频供示范使用，专业语音质量审核与男女音色选择留待语音阶段。
 - 三份 HSK 1–3 教材超过当前环境 32 MiB 文件传输上限。本阶段的词汇映射以已读取的大纲为依据。
-- HSK 4–9 课程及专项话题暂未开放，自由交流支持所有等级。阶段 4 验证使用临时 PostgreSQL、测试模型服务与浏览器测试音源。真实供应商、实体麦克风及正式音色试听需在部署配置后验收。下一阶段可优化 AI 伙伴形象、真实语音状态和移动端体验。旧平台历史数据、教材文件和语音样本留在原附件中。
+- HSK 4–9 课程及专项话题暂未开放，自由交流支持所有等级。阶段 4 验证使用临时 PostgreSQL、测试模型服务与浏览器测试音源。真实供应商、实体麦克风及正式音色试听需在部署配置后验收。下一阶段可开展上线准备，包括生产服务验收、安全检查和备份恢复。旧平台历史数据、教材文件和语音样本留在原附件中。

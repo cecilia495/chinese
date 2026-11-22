@@ -35,12 +35,14 @@ export function LessonAudio({ src, t, example = false }: { src: string; t: Dinin
   );
 }
 
-type RecordingState = "idle" | "requesting" | "recording";
+export type RecordingState = "idle" | "requesting" | "recording";
 
-export function LessonRecorder({ t, onRecorded, onRecordingStart }: {
+export function LessonRecorder({ t, onRecorded, onRecordingStart, onStateChange, extraAction }: {
   t: DiningCopy;
   onRecorded?: (recording: Blob) => void;
   onRecordingStart?: () => void;
+  onStateChange?: (state: RecordingState) => void;
+  extraAction?: React.ReactNode;
 }) {
   const [state, setState] = useState<RecordingState>("idle");
   const [error, setError] = useState("");
@@ -63,13 +65,18 @@ export function LessonRecorder({ t, onRecorded, onRecordingStart }: {
     };
   }, []);
 
+  function changeState(value: RecordingState) {
+    setState(value);
+    onStateChange?.(value);
+  }
+
   async function start() {
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
       setError(t.recorderUnavailable);
       return;
     }
     setError("");
-    setState("requesting");
+    changeState("requesting");
     onRecordingStart?.();
     try {
       const input = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -91,14 +98,14 @@ export function LessonRecorder({ t, onRecorded, onRecordingStart }: {
         input.getTracks().forEach((track) => track.stop());
         if (active.current) {
           setError(t.recordError);
-          setState("idle");
+          changeState("idle");
         }
       };
       current.onstop = () => {
         clearTimeout(timer.current);
         input.getTracks().forEach((track) => track.stop());
         if (!active.current || failed) return;
-        setState("idle");
+        changeState("idle");
         if (!chunks.length) {
           setError(t.recordError);
           return;
@@ -109,21 +116,24 @@ export function LessonRecorder({ t, onRecorded, onRecordingStart }: {
         setResult(objectUrl.current);
         onRecorded?.(recording);
       };
+      current.onstart = () => {
+        if (!active.current) return;
+        changeState("recording");
+        timer.current = setTimeout(() => {
+          if (current.state === "recording") current.stop();
+        }, 30_000);
+      };
       current.start();
       if (objectUrl.current) {
         URL.revokeObjectURL(objectUrl.current);
         objectUrl.current = null;
       }
       setResult(undefined);
-      timer.current = setTimeout(() => {
-        if (current.state === "recording") current.stop();
-      }, 30_000);
-      setState("recording");
     } catch {
       stream.current?.getTracks().forEach((track) => track.stop());
       if (active.current) {
         setError(t.recordError);
-        setState("idle");
+        changeState("idle");
       }
     }
   }
@@ -141,7 +151,8 @@ export function LessonRecorder({ t, onRecorded, onRecordingStart }: {
             <Mic size={16} aria-hidden="true" />{state === "requesting" ? t.requesting : t.record}
           </button>
         )}
-        {state === "recording" && <span role="status">{t.recording}</span>}
+        {state === "recording" && !onStateChange && <span role="status">{t.recording}</span>}
+        {state === "idle" && extraAction}
       </div>
       {result && <audio controls src={result} aria-label={t.playback} />}
       {error && <p className="form-error" role="alert">{error}</p>}

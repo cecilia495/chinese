@@ -200,3 +200,44 @@ blockquote { margin: 1rem 0 0; padding: .7rem 1rem; border-inline-start: 3px sol
 .practice-turn-review p { margin-bottom: .4rem; }
 .teacher-recording { display: flex; flex-wrap: wrap; gap: .4rem .8rem; align-items: center; }
 .teacher-recording audio { max-width: 100%; }
+
+.partner-presence {
+  display: flex; align-items: center; gap: .85rem;
+  padding: .65rem .8rem; margin-bottom: 1rem;
+  border: 1px solid #cad9c6; border-radius: 12px; background: #ebf1e7;
+}
+.partner-portrait {
+  width: clamp(54px, 11vw, 84px); height: auto; aspect-ratio: 1;
+  flex: none; object-fit: cover; border-radius: 10px; background: #dde7d8;
+}
+.partner-identity { min-width: 0; flex: 1; line-height: 1.35; }
+.partner-identity strong { display: block; font-size: 1.04rem; }
+.partner-presence .partner-status {
+  display: flex; align-items: baseline; gap: .45rem; margin: .25rem 0 0;
+  font-size: .93rem; color: #405341;
+}
+.partner-indicator { display: inline-block; flex: 0 0 .5rem; height: .5rem; border-radius: 50%; background: #58775b; }
+.partner-presence[data-state="listening"] .partner-indicator { background: #9a3c32; }
+.partner-presence[data-state="thinking"] .partner-indicator { background: #7c592e; }
+.partner-presence[data-state="speaking"] .partner-indicator { background: #2e6551; }
+.partner-presence[data-activity="unavailable"] .partner-indicator { background: #70776d; }
+.partner-pause { flex: none; }
+.practice-session-options {
+  display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .45rem .85rem;
+}
+.practice-session-options > .status { margin: 0; }
+.practice-with-partner .practice-transcript { max-height: clamp(145px, 36svh, 400px); }
+.practice-transcript:focus-within { scrollbar-color: #a8ab9e transparent; }
+.practice-record .recorder p { font-size: .9rem; }
+.practice-panel textarea { font-size: 1rem; }
+.practice-panel .back { min-height: 0; text-decoration: underline; }
+@media (max-width: 600px) {
+  .talk-page { padding-top: 1.3rem; }
+  .talk-page > h1 { margin-top: .45rem; }
+  .talk-page > nav { margin-bottom: 1rem; }
+  .practice-with-partner .partner-presence { position: sticky; top: .35rem; z-index: 1; }
+  .partner-presence { gap: .58rem; padding: .55rem .6rem; border-radius: 10px; }
+  .partner-pause { padding-inline: .48rem; font-size: .85rem; }
+  .practice-with-partner .practice-transcript { margin-block: .65rem .35rem; padding-inline-end: .2rem; }
+  .practice-with-partner > audio { margin-block: .25rem .55rem; }
+}
