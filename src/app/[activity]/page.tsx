@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ChevronDown } from "lucide-react";
-import { activities, samplesForLevel } from "@/lib/content";
+import { activities } from "@/lib/content";
+import { getDiningLesson } from "@/lib/dining";
 import { dictionaries } from "@/lib/i18n";
 import { levels } from "@/lib/learner";
 import { getViewer } from "@/lib/preferences";
@@ -16,7 +17,7 @@ export default async function ActivityPage({ params, searchParams }: PageProps) 
   const { activity } = await params;
   const { preferences: { locale, level }, user, needsSetup } = await getViewer();
   const t = dictionaries[locale];
-  const mode = activities.find((item) => item === activity);
+  const mode = activities.find((item) => item === activity && item !== "learn");
 
   if (!mode && activity !== "settings" && activity !== "vocabulary" && activity !== "progress") {
     notFound();
@@ -28,7 +29,7 @@ export default async function ActivityPage({ params, searchParams }: PageProps) 
     : activity === "settings" ? needsSetup ? t.setupTitle : t.settings
     : activity === "vocabulary" ? t.vocabulary : t.progress;
   const { error } = await searchParams;
-  const samples = samplesForLevel(level);
+  const lesson = getDiningLesson(level);
 
   return (
     <section className="subpage">
@@ -60,14 +61,13 @@ export default async function ActivityPage({ params, searchParams }: PageProps) 
         <div className="panel">
           {mode && <p className="status">{t.demo} · HSK {level}</p>}
           {mode === "talk" && <p>{t.talkPreview}</p>}
-          {mode && mode !== "talk" && (samples.length ? samples.map((sample) => (
-            <div key={sample.title.en}>
-              <h2>{sample.title[locale]}</h2>
-              <p className="status">{t.sampleNotice}</p>
-              {mode === "learn" ? <ol>{t.learnPreview.map((step) => <li key={step}>{step}</li>)}</ol> : <p>{t.topicPreview}</p>}
-              <blockquote lang="zh-Hans">{sample.prompt}</blockquote>
-            </div>
-          )) : <p>{t.unavailable}</p>)}
+          {mode === "topics" && (lesson ? (
+            <>
+              <h2>{lesson.title[locale]}</h2>
+              <p>{t.topicPreview}</p>
+              <blockquote lang="zh-Hans">{lesson.scenario[0].prompt}</blockquote>
+            </>
+          ) : <p>{t.unavailable}</p>)}
           {(!mode || mode === "talk") && <p>{t.upcoming}</p>}
         </div>
       )}
