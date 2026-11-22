@@ -4,12 +4,19 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDatabase } from "@/lib/db";
 import { isLevel, isLocale } from "@/lib/learner";
+import { isMode, isSpeechRate, isVoiceChoice } from "@/lib/practice";
 import { getViewer } from "@/lib/preferences";
 
 export async function savePreferences(form: FormData) {
   const locale = form.get("locale");
   const level = form.get("level");
-  if (!isLocale(locale) || !isLevel(level)) redirect("/settings?error=invalid");
+  const mode = form.get("feedback-mode");
+  const rate = form.get("speech-rate");
+  const voice = form.get("voice");
+  if (!isLocale(locale) || !isLevel(level) || (mode !== null && !isMode(mode)) ||
+      (rate !== null && !isSpeechRate(rate)) || (voice !== null && !isVoiceChoice(voice))) {
+    redirect("/settings?error=invalid");
+  }
 
   try {
     const { user } = await getViewer();
@@ -17,11 +24,14 @@ export async function savePreferences(form: FormData) {
       const database = getDatabase();
       if (!database) throw new Error("PostgreSQL is unavailable");
       await database.query(
-        `INSERT INTO learner_profiles (user_id, interface_language, hsk_level)
-         VALUES ($1, $2, $3)
+        `INSERT INTO learner_profiles (user_id, interface_language, hsk_level, default_feedback_mode, speech_rate, voice_id)
+         VALUES ($1, $2, $3, COALESCE($4, 'gentle'), NULLIF($5, 'auto')::numeric, $6)
          ON CONFLICT (user_id) DO UPDATE
-         SET interface_language = EXCLUDED.interface_language, hsk_level = EXCLUDED.hsk_level, updated_at = now()`,
-        [user.id, locale, level],
+         SET interface_language = EXCLUDED.interface_language, hsk_level = EXCLUDED.hsk_level,
+             default_feedback_mode = COALESCE($4, learner_profiles.default_feedback_mode),
+             speech_rate = CASE WHEN $5::text IS NULL THEN learner_profiles.speech_rate ELSE EXCLUDED.speech_rate END,
+             voice_id = COALESCE($6, learner_profiles.voice_id), updated_at = now()`,
+        [user.id, locale, level, mode, rate, voice],
       );
     } else {
       const jar = await cookies();

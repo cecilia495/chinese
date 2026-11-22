@@ -37,7 +37,11 @@ export function LessonAudio({ src, t, example = false }: { src: string; t: Dinin
 
 type RecordingState = "idle" | "requesting" | "recording";
 
-export function LessonRecorder({ t, onRecorded }: { t: DiningCopy; onRecorded?: () => void }) {
+export function LessonRecorder({ t, onRecorded, onRecordingStart }: {
+  t: DiningCopy;
+  onRecorded?: (recording: Blob) => void;
+  onRecordingStart?: () => void;
+}) {
   const [state, setState] = useState<RecordingState>("idle");
   const [error, setError] = useState("");
   const [result, setResult] = useState<string>();
@@ -66,6 +70,7 @@ export function LessonRecorder({ t, onRecorded }: { t: DiningCopy; onRecorded?: 
     }
     setError("");
     setState("requesting");
+    onRecordingStart?.();
     try {
       const input = await navigator.mediaDevices.getUserMedia({ audio: true });
       if (!active.current) {
@@ -99,9 +104,10 @@ export function LessonRecorder({ t, onRecorded }: { t: DiningCopy; onRecorded?: 
           return;
         }
         if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
-        objectUrl.current = URL.createObjectURL(new Blob(chunks, { type: current.mimeType }));
+        const recording = new Blob(chunks, { type: current.mimeType });
+        objectUrl.current = URL.createObjectURL(recording);
         setResult(objectUrl.current);
-        onRecorded?.();
+        onRecorded?.(recording);
       };
       current.start();
       if (objectUrl.current) {

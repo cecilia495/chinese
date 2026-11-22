@@ -150,3 +150,25 @@ blockquote { margin: 1rem 0 0; padding: .7rem 1rem; border-inline-start: 3px sol
   .lesson-word { grid-template-columns: minmax(0, 1fr); }
   .lesson-navigation { justify-content: flex-start; }
 }
+
+.topic-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 1.25rem; }
+.topic-card img { width: 100%; height: auto; border-radius: 9px; }
+.practice-panel { overflow-wrap: anywhere; }
+.practice-panel > audio { width: min(100%, 340px); margin: .6rem 0; }
+.practice-panel select, .practice-panel textarea {
+  max-width: 100%; padding: .6rem .75rem; border: 1px solid #a8ab9e;
+  border-radius: 8px; color: var(--ink); background: var(--paper); font: inherit;
+}
+.practice-panel textarea { width: 100%; resize: vertical; }
+.practice-mode { display: flex; flex-wrap: wrap; align-items: center; font-weight: 650; gap: .6rem; }
+.practice-transcript { padding: 0; max-height: 480px; overflow: auto; list-style: none; }
+.practice-transcript li { margin-bottom: .6rem; padding: .8rem; border-radius: 9px; background: #f4efe7; }
+.practice-transcript p { margin-bottom: .4rem; }
+.practice-transcript summary { cursor: pointer; }
+.practice-transcript .lesson-actions { margin-top: .5rem; }
+.practice-record { padding: 0 0 .6rem; border: 0; min-inline-size: 0; margin: 0; }
+.practice-record .recorder { margin: 0 0 .5rem; }
+.practice-panel form { margin-bottom: .8rem; }
+.practice a[aria-current="page"] { background: #e6eee2; border-color: #9cac96; }
+@media (max-width: 550px) { .topic-card { grid-template-columns: minmax(0, 1fr); } }
+.topic-card { margin-bottom: 1rem; }

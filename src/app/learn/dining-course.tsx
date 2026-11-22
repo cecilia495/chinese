@@ -7,6 +7,7 @@ import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { scenarioTotal, type DiningLesson } from "@/lib/dining";
 import { diningCopy } from "@/lib/dining-i18n";
 import { dictionaries, type Locale } from "@/lib/i18n";
+import { PracticeCompletion } from "@/app/components/practice-completion";
 import { LessonAudio, LessonRecorder } from "./lesson-audio";
 
 type Answer = number | null;
@@ -141,12 +142,8 @@ export function DiningCourse({ lesson, locale, viewerKey, aiAvailable }: Props) 
 
   if (step >= t.steps.length) {
     return (
-      <section className="panel lesson-panel">
-        <h2 id="lesson-current-step" tabIndex={-1}>{t.finished}</h2>
-        <p>{t.count} <strong>{state.completed.length} / {t.steps.length}</strong></p>
-        <p className="status">{t.noProgressRecord}</p>
-        <div className="lesson-actions">
-          <Link className="button" href="/">{common.back}</Link>
+      <PracticeCompletion title={t.finished} home={common.back} footer={<p className="lesson-next-status">{t.noNext}</p>}
+        actions={<>
           <Link className="lesson-secondary" href="/topics">{t.practiceTopic}</Link>
           <button className="lesson-secondary" type="button" onClick={() => {
             setRecorded(false);
@@ -156,9 +153,10 @@ export function DiningCourse({ lesson, locale, viewerKey, aiAvailable }: Props) 
             saveCourse(key, initialState);
             requestAnimationFrame(() => document.getElementById("lesson-current-step")?.focus());
           }}>{t.retry}</button>
-        </div>
-        <p className="lesson-next-status">{t.noNext}</p>
-      </section>
+        </>}>
+        <p>{t.count} <strong>{state.completed.length} / {t.steps.length}</strong></p>
+        <p className="status">{t.noProgressRecord}</p>
+      </PracticeCompletion>
     );
   }
 
