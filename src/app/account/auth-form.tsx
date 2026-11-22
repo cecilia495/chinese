@@ -8,7 +8,7 @@ import type { dictionaries } from "@/lib/i18n";
 const auth = createAuthClient();
 type Labels = (typeof dictionaries)["en"]["account"];
 
-export function AuthForm({ labels, destination = "/" }: { labels: Labels; destination?: "/" | "/teacher" }) {
+export function AuthForm({ labels, destination = "/", allowRegistration = true }: { labels: Labels; destination?: "/" | "/teacher"; allowRegistration?: boolean }) {
   const router = useRouter();
   const [registering, setRegistering] = useState(false);
   const [error, setError] = useState("");
@@ -57,12 +57,12 @@ export function AuthForm({ labels, destination = "/" }: { labels: Labels; destin
       <button className="button" type="submit" disabled={pending}>
         {pending ? labels.pending : registering ? labels.register : labels.signIn}
       </button>
-      <button className="text-button" type="button" disabled={pending} onClick={() => {
+      {allowRegistration && <button className="text-button" type="button" disabled={pending} onClick={() => {
         setRegistering(!registering);
         setError("");
       }}>
         {registering ? labels.signIn : labels.register}
-      </button>
+      </button>}
     </form>
   );
 }

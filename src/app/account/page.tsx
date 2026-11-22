@@ -21,7 +21,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           <p>{user.email}</p>
           <SignOut labels={t.account} />
         </div>
-      ) : accountsEnabled ? <AuthForm labels={t.account} destination={nextTeacher ? "/teacher" : "/"} /> : <div className="panel"><p>{t.account.disabled}</p></div>}
+      ) : accountsEnabled ? <AuthForm labels={t.account} destination={nextTeacher ? "/teacher" : "/"} allowRegistration={process.env.AUTH_DISABLE_SIGNUP !== "true"} /> : <div className="panel"><p>{t.account.disabled}</p></div>}
     </section>
   );
 }

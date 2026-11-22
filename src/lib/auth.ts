@@ -13,7 +13,10 @@ function createAuth() {
     baseURL,
     secret,
     database,
-    emailAndPassword: { enabled: true, minPasswordLength: 12, maxPasswordLength: 128 },
+    emailAndPassword: {
+      enabled: true, minPasswordLength: 12, maxPasswordLength: 128,
+      disableSignUp: process.env.AUTH_DISABLE_SIGNUP === "true",
+    },
     rateLimit: { enabled: true, storage: "database", window: 60, max: 120 },
   });
 }
