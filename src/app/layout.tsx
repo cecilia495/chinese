@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpen, ChartNoAxesColumnIncreasing, ChevronDown, Globe2, Settings } from "lucide-react";
+import { BookOpen, ChartNoAxesColumnIncreasing, ChevronDown, Globe2, Settings, UserRound } from "lucide-react";
 import { dictionaries } from "@/lib/i18n";
-import { getPreferences } from "@/lib/preferences";
+import { getViewer } from "@/lib/preferences";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const { locale, level } = await getPreferences();
+  const { preferences: { locale, level }, user, accountsEnabled, needsSetup } = await getViewer();
   const t = dictionaries[locale];
 
   return (
@@ -43,7 +43,7 @@ export default async function Layout({ children }: Readonly<{ children: React.Re
             <Link href="/vocabulary"><BookOpen size={18} aria-hidden="true" />{t.vocabulary}</Link>
             <Link href="/progress"><ChartNoAxesColumnIncreasing size={18} aria-hidden="true" />{t.progress}</Link>
           </nav>
-          <span lang="zh-Hans">中文伴</span>
+          {accountsEnabled && !needsSetup && <Link href="/account"><UserRound size={18} aria-hidden="true" />{user ? t.account.title : t.account.signIn}</Link>}
         </footer>
       </body>
     </html>

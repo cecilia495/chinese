@@ -1,14 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { BookOpen, MessagesSquare, Mic } from "lucide-react";
 import { activities, activityImages } from "@/lib/content";
 import { dictionaries } from "@/lib/i18n";
-import { getPreferences } from "@/lib/preferences";
+import { getViewer } from "@/lib/preferences";
 
 const icons = { learn: BookOpen, topics: MessagesSquare, talk: Mic };
 
 export default async function Home() {
-  const { locale } = await getPreferences();
+  const { preferences: { locale }, needsSetup } = await getViewer();
+  if (needsSetup) redirect("/settings");
   const t = dictionaries[locale];
 
   return (

@@ -1,15 +1,20 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import { activities, samplesForLevel } from "@/lib/content";
 import { dictionaries } from "@/lib/i18n";
 import { levels } from "@/lib/learner";
-import { getPreferences } from "@/lib/preferences";
+import { getViewer } from "@/lib/preferences";
 import { savePreferences } from "../actions";
 
-export default async function ActivityPage({ params }: { params: Promise<{ activity: string }> }) {
+type PageProps = {
+  params: Promise<{ activity: string }>;
+  searchParams: Promise<{ error?: string }>;
+};
+
+export default async function ActivityPage({ params, searchParams }: PageProps) {
   const { activity } = await params;
-  const { locale, level } = await getPreferences();
+  const { preferences: { locale, level }, user, needsSetup } = await getViewer();
   const t = dictionaries[locale];
   const mode = activities.find((item) => item === activity);
 
@@ -17,12 +22,17 @@ export default async function ActivityPage({ params }: { params: Promise<{ activ
     notFound();
   }
 
-  const title = mode ? t.modes[mode].title : activity === "settings" ? t.settings : activity === "vocabulary" ? t.vocabulary : t.progress;
+  if (needsSetup && activity !== "settings") redirect("/settings");
+
+  const title = mode ? t.modes[mode].title
+    : activity === "settings" ? needsSetup ? t.setupTitle : t.settings
+    : activity === "vocabulary" ? t.vocabulary : t.progress;
+  const { error } = await searchParams;
   const samples = samplesForLevel(level);
 
   return (
     <section className="subpage">
-      <Link className="back" href="/">{t.back}</Link>
+      {!needsSetup && <Link className="back" href="/">{t.back}</Link>}
       <h1>{title}</h1>
       {activity === "settings" ? (
         <form className="panel preferences" action={savePreferences}>
@@ -41,7 +51,9 @@ export default async function ActivityPage({ params }: { params: Promise<{ activ
             </select>
             <ChevronDown size={17} aria-hidden="true" />
           </div>
-          <p>{t.preferences}</p>
+          <p>{user ? t.syncedPreferences : t.preferences}</p>
+          {error === "invalid" && <p className="form-error" role="alert">{t.invalidPreferences}</p>}
+          {error === "save" && <p className="form-error" role="alert">{t.saveError}</p>}
           <button className="button" type="submit">{t.save}</button>
         </form>
       ) : (
