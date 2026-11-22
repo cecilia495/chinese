@@ -57,7 +57,7 @@ export async function POST(request: Request) {
       }
       const turn = { ...reply, learner: learner.trim(), position: session.turns.length + 1, mode: session.mode };
       saved = await savePracticeChange(database, user.id, session, (client) =>
-        storeTurn(client, session.id, turn, preferences.locale));
+        storeTurn(client, session.id, turn, preferences.locale, isSessionId(input.transcriptionId) ? input.transcriptionId : null));
     } else if (input.action === "finish") {
       let summary: string | null = null;
       if (session.turns.length && input.withSummary === true) {
@@ -69,8 +69,10 @@ export async function POST(request: Request) {
           return fail(502);
         }
       }
-      saved = await savePracticeChange(database, user.id, session, (client) =>
-        client.query("UPDATE practice_sessions SET ended_at = now(), summary = $2 WHERE id = $1", [session.id, summary]));
+      saved = await savePracticeChange(database, user.id, session, async (client) => {
+        await client.query("UPDATE practice_sessions SET ended_at = now(), summary = $2 WHERE id = $1", [session.id, summary]);
+        await client.query("DELETE FROM practice_transcriptions WHERE session_id = $1", [session.id]);
+      });
     } else {
       return fail(400);
     }

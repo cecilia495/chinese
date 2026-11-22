@@ -31,11 +31,19 @@ export async function POST(request: Request) {
       if (!session || session.ended) return fail(404);
       if (!await consumeQuota(database, user.id, "asr")) return fail(429);
 
+      let text: string;
       try {
-        return Response.json({ text: await recognizeMandarin(audio, extension) });
+        text = await recognizeMandarin(audio, extension);
       } catch {
         return fail(502);
       }
+      const { rows } = await database.query<{ id: string }>(
+        `WITH expire AS (
+           DELETE FROM practice_transcriptions WHERE session_id = $1 AND created_at <= now() - interval '1 hour'
+         )
+         INSERT INTO practice_transcriptions (session_id) VALUES ($1) RETURNING id`, [session.id],
+      );
+      return Response.json({ text, transcriptionId: rows[0].id });
     }
 
     if (!services.tts) return fail(503);

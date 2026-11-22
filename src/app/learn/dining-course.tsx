@@ -8,12 +8,16 @@ import { scenarioTotal, type DiningLesson } from "@/lib/dining";
 import { diningCopy } from "@/lib/dining-i18n";
 import { dictionaries, type Locale } from "@/lib/i18n";
 import { PracticeCompletion } from "@/app/components/practice-completion";
+import { Favorite } from "@/app/vocabulary/favorite";
+import { diningVocabulary } from "@/lib/vocabulary";
+import { CompletionRecord } from "./completion-record";
 import { LessonAudio, LessonRecorder } from "./lesson-audio";
 
 type Answer = number | null;
 type Turn = { order: string; reply: string };
 type CourseState = {
   step: number;
+  completionId?: string;
   word: number;
   repeat: number;
   completed: number[];
@@ -21,7 +25,7 @@ type CourseState = {
   guided: number[];
   turns: Turn[];
 };
-type Props = { lesson: DiningLesson; locale: Locale; viewerKey: string; aiAvailable: boolean };
+type Props = { lesson: DiningLesson; locale: Locale; viewerKey: string; aiAvailable: boolean; favorites: string[]; canSave: boolean };
 
 const storageEvent = "dining-course-state";
 const initialState: CourseState = {
@@ -58,12 +62,13 @@ function saveCourse(key: string, state: CourseState) {
   window.dispatchEvent(new Event(storageEvent));
 }
 
-export function DiningCourse({ lesson, locale, viewerKey, aiAvailable }: Props) {
+export function DiningCourse({ lesson, locale, viewerKey, aiAvailable, favorites, canSave }: Props) {
   const t = diningCopy[locale];
   const common = dictionaries[locale];
   const key = `dining:v1:${viewerKey}:${lesson.level}`;
   const snapshot = useSyncExternalStore(subscribe, () => courseSnapshot(key), serverSnapshot);
   const state: CourseState = JSON.parse(snapshot);
+  const [savedKeys, setSavedKeys] = useState(favorites);
   const [subtitle, setSubtitle] = useState(false);
   const [translation, setTranslation] = useState(false);
   const [pinyin, setPinyin] = useState(true);
@@ -74,6 +79,8 @@ export function DiningCourse({ lesson, locale, viewerKey, aiAvailable }: Props) 
   const [draft, setDraft] = useState("");
   const { step } = state;
   const word = lesson.words[state.word] ?? lesson.words[0];
+  const entries = diningVocabulary(lesson.level);
+  const vocabulary = entries[state.word] ?? entries[0];
   const phrase = lesson.repeat[state.repeat] ?? lesson.repeat[0];
   const showAi = aiAvailable && (ai ?? state.turns.length > 0);
   const stepReady = [
@@ -90,7 +97,10 @@ export function DiningCourse({ lesson, locale, viewerKey, aiAvailable }: Props) 
 
   function go(next: number, complete = false) {
     const completed = complete && !state.completed.includes(step) ? [...state.completed, step] : state.completed;
-    update({ step: next, completed });
+    const completionId = canSave && next >= t.steps.length
+      ? state.completionId ?? crypto.randomUUID()
+      : state.completionId;
+    update({ step: next, completed, completionId });
     requestAnimationFrame(() => document.getElementById("lesson-current-step")?.focus());
   }
 
@@ -155,7 +165,9 @@ export function DiningCourse({ lesson, locale, viewerKey, aiAvailable }: Props) 
           }}>{t.retry}</button>
         </>}>
         <p>{t.count} <strong>{state.completed.length} / {t.steps.length}</strong></p>
-        <p className="status">{t.noProgressRecord}</p>
+        {canSave && state.completionId
+          ? <CompletionRecord id={state.completionId} level={lesson.level} completed={state.completed} locale={locale} />
+          : <p className="status">{t.noProgressRecord}</p>}
       </PracticeCompletion>
     );
   }
@@ -187,8 +199,12 @@ export function DiningCourse({ lesson, locale, viewerKey, aiAvailable }: Props) 
               <div>
                 <p className="lesson-phrase" lang="zh-Hans">{word.text}</p>
                 {pinyin && <p lang="zh-Latn">{word.pinyin}</p>}
-                {locale === "en" && <p>{word.en}</p>}
+                <p>{vocabulary.definition[locale]}</p>
                 <blockquote lang="zh-Hans">{word.example}</blockquote>
+                {locale === "en" && <p>{vocabulary.exampleEn}</p>}
+                {canSave && <Favorite key={vocabulary.key} locale={locale} wordKey={vocabulary.key}
+                  saved={savedKeys.includes(vocabulary.key)} commit={(saved) => setSavedKeys((current) =>
+                    saved ? [...current, vocabulary.key] : current.filter((key) => key !== vocabulary.key))} />}
               </div>
             </div>
             <LessonAudio key={word.id} src={audio(word.id)} t={t} example />

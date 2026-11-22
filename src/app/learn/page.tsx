@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { getDatabase } from "@/lib/db";
+import { savedVocabulary } from "@/lib/learning-store";
 import { getDiningLesson } from "@/lib/dining";
 import { diningCopy } from "@/lib/dining-i18n";
 import { dictionaries } from "@/lib/i18n";
@@ -13,6 +15,8 @@ export default async function LearnPage() {
 
   const t = dictionaries[locale];
   const lesson = getDiningLesson(level);
+  const database = getDatabase();
+  const favorites = lesson && database && user ? (await savedVocabulary(database, user.id)).map(({ key }) => key) : [];
 
   return (
     <section className="subpage lesson">
@@ -23,7 +27,7 @@ export default async function LearnPage() {
         <>
           <p>{lesson.goal[locale]}</p>
           <p className="status">{diningCopy[locale].outline}</p>
-          <DiningCourse lesson={lesson} locale={locale} viewerKey={user?.id ?? "guest"} aiAvailable={Boolean(user && diningModelConfigured())} />
+          <DiningCourse lesson={lesson} locale={locale} viewerKey={user?.id ?? "guest"} favorites={favorites} canSave={Boolean(user && database)} aiAvailable={Boolean(user && diningModelConfigured())} />
         </>
       ) : <div className="panel">{t.unavailable}</div>}
     </section>

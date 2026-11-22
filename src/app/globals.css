@@ -172,3 +172,13 @@ blockquote { margin: 1rem 0 0; padding: .7rem 1rem; border-inline-start: 3px sol
 .practice a[aria-current="page"] { background: #e6eee2; border-color: #9cac96; }
 @media (max-width: 550px) { .topic-card { grid-template-columns: minmax(0, 1fr); } }
 .topic-card { margin-bottom: 1rem; }
+
+.learning-heading { margin-top: 1rem; }
+.learning-list { list-style: none; padding: 0; display: grid; gap: .8rem; }
+.learning-list .panel h2 { font-size: 1.55rem; }
+.progress-list { margin: 1rem 0 1.5rem; }
+.progress-list > div {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline;
+  gap: .7rem; padding: .65rem 0; border-top: 1px solid var(--line);
+}
+.progress-list dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }

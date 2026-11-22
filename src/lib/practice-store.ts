@@ -59,12 +59,16 @@ export async function savePracticeChange(
   }
 }
 
-export async function storeTurn(client: PoolClient, id: string, turn: PracticeTurn, locale: string) {
+export async function storeTurn(client: PoolClient, id: string, turn: PracticeTurn, locale: string, transcriptionId: string | null) {
+  const receipt = transcriptionId && await client.query(
+    `DELETE FROM practice_transcriptions WHERE session_id = $1 AND id = $2
+     AND created_at > now() - interval '1 hour' RETURNING id`, [id, transcriptionId],
+  );
   await client.query(
     `INSERT INTO practice_turns
-       (session_id, position, learner_text, assistant_text, translation, hint, feedback, feedback_mode, interface_language)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-    [id, turn.position, turn.learner, turn.reply, turn.translation, turn.hint, turn.feedback, turn.mode, locale],
+       (session_id, position, learner_text, assistant_text, translation, hint, feedback, feedback_mode, interface_language, spoken)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+    [id, turn.position, turn.learner, turn.reply, turn.translation, turn.hint, turn.feedback, turn.mode, locale, Boolean(receipt && receipt.rowCount)],
   );
 }
 

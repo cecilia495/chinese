@@ -59,7 +59,7 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
   const [error, setError] = useState("");
   const [draft, setDraft] = useState("");
   const [recording, setRecording] = useState<Blob>();
-  const [transcribed, setTranscribed] = useState(false);
+  const [transcriptionId, setTranscriptionId] = useState<string>();
   const [recognizing, setRecognizing] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [hasAudio, setHasAudio] = useState(false);
@@ -164,7 +164,7 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
 
       if (action === "start" || action === "reply") {
         setDraft("");
-        setTranscribed(false);
+        setTranscriptionId(undefined);
         setRecording(undefined);
         setRecordingKey((count) => count + 1);
         if (canAutoplay) void playReply(updated.id, updated.turns.length, normalSpeed(updated), true);
@@ -207,10 +207,10 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
       form.set("audio", recording);
       const response = await fetch("/api/practice/speech", { method: "POST", body: form });
       if (!response.ok) throw new PracticeError(response.status);
-      const { text } = await response.json() as { text: string };
+      const { text, transcriptionId } = await response.json() as { text: string; transcriptionId: string };
       if (active.current) {
         setDraft(text);
-        setTranscribed(true);
+        setTranscriptionId(transcriptionId);
         setRecording(undefined);
       }
     } catch (error) {
@@ -223,7 +223,7 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (draft.trim()) void run("reply", { learner: draft.trim() });
+    if (draft.trim()) void run("reply", { learner: draft.trim(), transcriptionId });
   }
 
   const unavailable = busy || recognizing || playing;
@@ -317,12 +317,15 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
         </fieldset>
       ) : !voice.asr && <p className="status">{t.noRecognition}</p>}
       {!voice.tts && <p className="status">{t.noPlayback}</p>}
-      {transcribed && <p role="status">{t.transcriptReady}</p>}
+      {transcriptionId && <p role="status">{t.transcriptReady}</p>}
       {recognizing && <p role="status">{t.listening}</p>}
       {turnLimit ? <p>{t.max}</p> : (
         <form method="post" className="preferences lesson-reply" onSubmit={submit}>
           <label htmlFor="practice-message">{t.message}</label>
-          <textarea id="practice-message" lang="zh-Hans" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={maxLearnerText} required rows={2} disabled={unavailable} />
+          <textarea id="practice-message" lang="zh-Hans" value={draft} onChange={(event) => {
+            setDraft(event.target.value);
+            if (!event.target.value.trim()) setTranscriptionId(undefined);
+          }} maxLength={maxLearnerText} required rows={2} disabled={unavailable} />
           <button type="submit" className="button" disabled={!draft.trim() || unavailable}>{busy ? t.working : t.send}</button>
         </form>
       )}
