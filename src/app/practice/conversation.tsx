@@ -8,6 +8,7 @@ import { diningCopy } from "@/lib/dining-i18n";
 import { dictionaries, type Locale } from "@/lib/i18n";
 import type { Level } from "@/lib/learner";
 import { feedbackModes, maxLearnerText, maxPracticeTurns, type PracticeKind, type PracticeSession } from "@/lib/practice";
+import { researchCopy } from "@/lib/research-i18n";
 import { practiceCopy } from "@/lib/practice-i18n";
 
 type Props = {
@@ -51,6 +52,7 @@ function normalSpeed(session: PracticeSession) {
 export function Conversation({ locale, viewerKey, level, kind, voice, topic }: Props) {
   const t = practiceCopy[locale];
   const common = dictionaries[locale];
+  const researchCopyForLocale = researchCopy[locale];
   const key = `practice:v1:${viewerKey}:${kind}:${level}`;
   const [session, setSession] = useState<PracticeSession>();
   const [resumeId, setResumeId] = useState<string>();
@@ -59,6 +61,8 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
   const [error, setError] = useState("");
   const [draft, setDraft] = useState("");
   const [recording, setRecording] = useState<Blob>();
+  const [researchStatus, setResearchStatus] = useState<"saved" | "failed" | "off">("off");
+  const [revisionReply, setRevisionReply] = useState(false);
   const [transcriptionId, setTranscriptionId] = useState<string>();
   const [recognizing, setRecognizing] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -165,6 +169,8 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
       if (action === "start" || action === "reply") {
         setDraft("");
         setTranscriptionId(undefined);
+        setResearchStatus("off");
+        setRevisionReply(false);
         setRecording(undefined);
         setRecordingKey((count) => count + 1);
         if (canAutoplay) void playReply(updated.id, updated.turns.length, normalSpeed(updated), true);
@@ -207,10 +213,13 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
       form.set("audio", recording);
       const response = await fetch("/api/practice/speech", { method: "POST", body: form });
       if (!response.ok) throw new PracticeError(response.status);
-      const { text, transcriptionId } = await response.json() as { text: string; transcriptionId: string };
+      const { text, transcriptionId, research } = await response.json() as {
+        text: string; transcriptionId: string; research: "saved" | "failed" | "off";
+      };
       if (active.current) {
         setDraft(text);
         setTranscriptionId(transcriptionId);
+        setResearchStatus(research);
         setRecording(undefined);
       }
     } catch (error) {
@@ -223,7 +232,7 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (draft.trim()) void run("reply", { learner: draft.trim(), transcriptionId });
+    if (draft.trim()) void run("reply", { learner: draft.trim(), transcriptionId, revisionReply });
   }
 
   const unavailable = busy || recognizing || playing;
@@ -236,7 +245,7 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
     return (
       <section className="panel practice-panel">
         {topic}
-        <p>{t.disclosure}</p>
+        <p>{t.disclosure} <Link href="/research" className="back">{researchCopyForLocale.consent}</Link></p>
         {canAutoplay && <p>{t.callDescription}</p>}
         {!voice.asr && !voice.tts && <p className="status">{t.noVoice}</p>}
         {error && <p className="form-error" role="alert">{error}</p>}
@@ -318,6 +327,7 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
       ) : !voice.asr && <p className="status">{t.noRecognition}</p>}
       {!voice.tts && <p className="status">{t.noPlayback}</p>}
       {transcriptionId && <p role="status">{t.transcriptReady}</p>}
+      {researchStatus !== "off" && <p role="status">{researchCopyForLocale[researchStatus]}</p>}
       {recognizing && <p role="status">{t.listening}</p>}
       {turnLimit ? <p>{t.max}</p> : (
         <form method="post" className="preferences lesson-reply" onSubmit={submit}>
@@ -326,6 +336,10 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
             setDraft(event.target.value);
             if (!event.target.value.trim()) setTranscriptionId(undefined);
           }} maxLength={maxLearnerText} required rows={2} disabled={unavailable} />
+          {session.turns.at(-1)?.feedback && <label className="lesson-check">
+            <input type="checkbox" checked={revisionReply} disabled={unavailable}
+              onChange={(event) => setRevisionReply(event.target.checked)} />{researchCopyForLocale.revision}
+          </label>}
           <button type="submit" className="button" disabled={!draft.trim() || unavailable}>{busy ? t.working : t.send}</button>
         </form>
       )}

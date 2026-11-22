@@ -5,6 +5,7 @@ import { levels } from "@/lib/learner";
 import { feedbackModes, speechRates, voiceChoices } from "@/lib/practice";
 import { practiceCopy } from "@/lib/practice-i18n";
 import { availableVoices } from "@/lib/practice-provider";
+import { researchCopy } from "@/lib/research-i18n";
 import { getViewer } from "@/lib/preferences";
 import { savePreferences } from "../actions";
 
@@ -76,6 +77,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
         {error === "save" && <p className="form-error" role="alert">{t.saveError}</p>}
         <button className="button" type="submit">{t.save}</button>
       </form>
+      {practice && <Link className="lesson-secondary learning-heading" href="/research">{researchCopy[locale].consent}</Link>}
     </section>
   );
 }

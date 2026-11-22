@@ -182,3 +182,21 @@ blockquote { margin: 1rem 0 0; padding: .7rem 1rem; border-inline-start: 3px sol
   gap: .7rem; padding: .65rem 0; border-top: 1px solid var(--line);
 }
 .progress-list dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+.teacher { width: min(100%, 1050px); overflow-wrap: anywhere; }
+.teacher-section { margin-top: 1rem; }
+.teacher summary { cursor: pointer; }
+.teacher-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .7rem; }
+.teacher-filters label { display: grid; gap: .3rem; min-width: 0; }
+.teacher-filters input, .teacher-filters select {
+  width: 100%; min-height: 44px; font: inherit; color: var(--ink); background: var(--paper);
+  border: 1px solid #a8ab9e; border-radius: 8px; padding: .4rem .55rem;
+}
+.teacher-table { overflow: auto; }
+.teacher-table table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.teacher-table td, .teacher-table th { padding: .6rem; text-align: start; border-bottom: 1px solid var(--line); }
+.teacher a:not(.button):not(.lesson-secondary) { text-decoration: underline; }
+.practice-turn-review { border: 1px solid var(--line); border-radius: 9px; padding: .8rem; }
+.practice-turn-review p { margin-bottom: .4rem; }
+.teacher-recording { display: flex; flex-wrap: wrap; gap: .4rem .8rem; align-items: center; }
+.teacher-recording audio { max-width: 100%; }

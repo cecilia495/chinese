@@ -2,6 +2,7 @@ import { getDiningLesson } from "@/lib/dining";
 import { isKind, isMode, isSessionId, maxLearnerText, maxPracticeTurns } from "@/lib/practice";
 import { practiceReply, practiceServices, practiceSummary } from "@/lib/practice-provider";
 import { authorizePractice, practiceFailure as fail, readPracticeJson } from "@/lib/practice-request";
+import { discardUnsubmittedRecordings } from "@/lib/research";
 import { consumeQuota, loadPractice, savePracticeChange, storeMode, storeTurn } from "@/lib/practice-store";
 
 export const runtime = "nodejs";
@@ -56,8 +57,11 @@ export async function POST(request: Request) {
         return fail(502);
       }
       const turn = { ...reply, learner: learner.trim(), position: session.turns.length + 1, mode: session.mode };
+      const previous = session.turns.at(-1);
+      const revisionOf = input.revisionReply === true && previous?.feedback ? previous.position : null;
       saved = await savePracticeChange(database, user.id, session, (client) =>
-        storeTurn(client, session.id, turn, preferences.locale, isSessionId(input.transcriptionId) ? input.transcriptionId : null));
+        storeTurn(client, session.id, turn, preferences.locale,
+          isSessionId(input.transcriptionId) ? input.transcriptionId : null, revisionOf));
     } else if (input.action === "finish") {
       let summary: string | null = null;
       if (session.turns.length && input.withSummary === true) {
@@ -78,6 +82,11 @@ export async function POST(request: Request) {
     }
 
     if (!saved) return fail(409);
+    if (input.action === "finish") {
+      await discardUnsubmittedRecordings(database, user.id, session.id).catch(() => {
+        // The consent page can retry deletion if storage was unavailable.
+      });
+    }
     return Response.json({ session: await loadPractice(database, user.id, session.id) });
   } catch {
     return fail(503);

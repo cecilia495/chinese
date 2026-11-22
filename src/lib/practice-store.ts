@@ -59,17 +59,26 @@ export async function savePracticeChange(
   }
 }
 
-export async function storeTurn(client: PoolClient, id: string, turn: PracticeTurn, locale: string, transcriptionId: string | null) {
+export async function storeTurn(client: PoolClient, id: string, turn: PracticeTurn, locale: string, transcriptionId: string | null, revisionOf: number | null) {
   const receipt = transcriptionId && await client.query(
     `DELETE FROM practice_transcriptions WHERE session_id = $1 AND id = $2
      AND created_at > now() - interval '1 hour' RETURNING id`, [id, transcriptionId],
   );
   await client.query(
     `INSERT INTO practice_turns
-       (session_id, position, learner_text, assistant_text, translation, hint, feedback, feedback_mode, interface_language, spoken)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
-    [id, turn.position, turn.learner, turn.reply, turn.translation, turn.hint, turn.feedback, turn.mode, locale, Boolean(receipt && receipt.rowCount)],
+       (session_id, position, learner_text, assistant_text, translation, hint, feedback, feedback_mode, interface_language, spoken, revision_of)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+    [id, turn.position, turn.learner, turn.reply, turn.translation, turn.hint, turn.feedback, turn.mode, locale, Boolean(receipt && receipt.rowCount), revisionOf],
   );
+  if (receipt && receipt.rowCount) {
+    await client.query(
+      `UPDATE research_recordings r SET turn_position = $3
+       FROM research_consents c
+       WHERE r.consent_id = c.id AND c.revoked_at IS NULL
+         AND r.session_id = $1 AND r.id = $2 AND r.stored AND r.turn_position IS NULL`,
+      [id, transcriptionId, turn.position],
+    );
+  }
 }
 
 export async function storeMode(client: PoolClient, session: PracticeSession, mode: FeedbackMode) {

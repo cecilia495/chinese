@@ -8,7 +8,7 @@ import type { dictionaries } from "@/lib/i18n";
 const auth = createAuthClient();
 type Labels = (typeof dictionaries)["en"]["account"];
 
-export function AuthForm({ labels }: { labels: Labels }) {
+export function AuthForm({ labels, destination = "/" }: { labels: Labels; destination?: "/" | "/teacher" }) {
   const router = useRouter();
   const [registering, setRegistering] = useState(false);
   const [error, setError] = useState("");
@@ -29,7 +29,7 @@ export function AuthForm({ labels }: { labels: Labels }) {
       if (result.error) {
         setError(result.error.status === 429 ? labels.rateLimit : registering ? labels.registrationError : labels.signInError);
       } else {
-        router.replace("/");
+        router.replace(destination);
         router.refresh();
         return;
       }

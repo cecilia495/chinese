@@ -1,6 +1,7 @@
 import { isSessionId, maxAudioBytes } from "@/lib/practice";
 import { practiceServices, recognizeMandarin, synthesizeMandarin } from "@/lib/practice-provider";
 import { authorizePractice, boundedPracticeBody, practiceFailure as fail, readPracticeJson } from "@/lib/practice-request";
+import { consentVersion, persistResearchAudio } from "@/lib/research";
 import { consumeQuota, loadPractice } from "@/lib/practice-store";
 
 export const runtime = "nodejs";
@@ -31,6 +32,11 @@ export async function POST(request: Request) {
       if (!session || session.ended) return fail(404);
       if (!await consumeQuota(database, user.id, "asr")) return fail(429);
 
+      const { rows: [consent] } = await database.query<{ id: string }>(
+        "SELECT id FROM research_consents WHERE user_id = $1 AND revoked_at IS NULL AND policy_version = $2",
+        [user.id, consentVersion],
+      );
+
       let text: string;
       try {
         text = await recognizeMandarin(audio, extension);
@@ -43,7 +49,11 @@ export async function POST(request: Request) {
          )
          INSERT INTO practice_transcriptions (session_id) VALUES ($1) RETURNING id`, [session.id],
       );
-      return Response.json({ text, transcriptionId: rows[0].id });
+      const transcriptionId = rows[0].id;
+      const research = consent ? await persistResearchAudio(database, {
+        userId: user.id, sessionId: session.id, receiptId: transcriptionId, audio, text, consentId: consent.id,
+      }).catch(() => "failed") : "off";
+      return Response.json({ text, transcriptionId, research });
     }
 
     if (!services.tts) return fail(503);
