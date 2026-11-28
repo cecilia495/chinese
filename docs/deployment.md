@@ -96,4 +96,10 @@ python scripts/import-hsk-catalog.py /path/to/checked/curriculum
 
 迁移 `008_curriculum_drafts.sql` 新增词条教学草稿版本表。教师可保存教学释义和中文例句，最近 30 个版本可查看。保存时再次验证教师权限，并检查表单所基于的版本。旧标签页不能覆盖较新草稿。官方大纲字段只读，草稿仅在教师端展示。
 
-在独立空白数据库运行迁移并启动测试站点，设置 `DATABASE_URL` 和 `TEACHER_DRAFT_TEST_URL`，运行 `node scripts/test-teacher-hsk-drafts.mjs`。移动端浏览器测试通过，覆盖访问拒绝、连续保存、版本历史、两标签页冲突、官方字段保留和权限撤销。此功能未部署到生产站点，草稿送审及发布仍待开发。
+在独立空白数据库运行迁移并启动测试站点，设置 `DATABASE_URL` 和 `TEACHER_DRAFT_TEST_URL`，运行 `node scripts/test-teacher-hsk-drafts.mjs`。移动端浏览器测试通过，覆盖访问拒绝、连续保存、版本历史、两标签页冲突、官方字段保留和权限撤销。此功能未部署到生产站点。版本送审与审批见下节，公开发布仍待开发。
+
+### 教学草稿送审与同事审核
+
+迁移 `009_curriculum_draft_review.sql` 为每个草稿版本保留独立送审状态。作者可送审最新版本，另一位具有教师角色的账号可通过或退回，退回需要填写意见。一旦记录决定，该版本的决定就固定。后续版本重新送审，历史决定保留在对应版本。审核通过的内容仍在教师端，不会直接发布。
+
+在独立空白数据库运行迁移并启动测试站点，设置 `DATABASE_URL` 和 `TEACHER_WORKFLOW_TEST_URL`，运行 `node scripts/test-teacher-draft-workflow.mjs`。已验证作者送审、同事通过、版本隔离、退回意见必填、权限撤销后拒绝操作和退回状态。待审队列、发布与撤回仍待实现。

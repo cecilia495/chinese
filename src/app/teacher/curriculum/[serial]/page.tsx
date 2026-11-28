@@ -40,7 +40,7 @@ async function saveReview(serial: number, form: FormData) {
 
 export default async function TeacherWordPage({ params, searchParams }: {
   params: Promise<{ serial: string }>;
-  searchParams: Promise<{ result?: string | string[]; draft?: string | string[] }>;
+  searchParams: Promise<{ result?: string | string[]; draft?: string | string[]; workflow?: string | string[] }>;
 }) {
   const access = await teacherAccess();
   if (access.status !== 200) redirect("/teacher/curriculum");
@@ -50,7 +50,7 @@ export default async function TeacherWordPage({ params, searchParams }: {
   const { preferences: { locale } } = await getViewer();
   const t = teacherCopy[locale];
   const copy = reviewCopy[locale];
-  const { result, draft } = await searchParams;
+  const { result, draft, workflow } = await searchParams;
   const history = await wordReviewHistory(access.database, entry.serial);
   const submission = randomUUID();
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
@@ -83,7 +83,7 @@ export default async function TeacherWordPage({ params, searchParams }: {
         {review.note && <p className="teacher-cell-text">{review.note}</p>}
       </li>)}</ol> : <p>{copy.empty}</p>}
     </section>
-    <WordDraftEditor database={access.database} serial={entry.serial} locale={locale} status={draft} />
+    <WordDraftEditor database={access.database} serial={entry.serial} locale={locale} status={draft} teacherId={access.teacherId} workflow={workflow} />
     <Link className="lesson-secondary" href="/teacher">{t.back}</Link>
   </section>;
 }

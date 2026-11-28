@@ -2,8 +2,8 @@ import type { Pool } from "pg";
 
 export async function wordDraftHistory(database: Pool, serial: number) {
   const { rows } = await database.query<{
-    sequence: string; gloss: string; example: string; created_at: Date; editor: string | null;
-  }>(`SELECT d.sequence, d.gloss, d.example, d.created_at, u.name AS editor
+    sequence: string; gloss: string; example: string; created_at: Date; teacher_id: string | null; editor: string | null;
+  }>(`SELECT d.sequence, d.gloss, d.example, d.created_at, d.teacher_id, u.name AS editor
         FROM hsk_word_drafts d LEFT JOIN "user" u ON u.id = d.teacher_id
         WHERE d.word_serial = $1 ORDER BY d.sequence DESC LIMIT 30`, [serial]);
   return rows;

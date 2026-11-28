@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Pool } from "pg";
+import { draftReviewStates } from "@/lib/curriculum/draft-workflow";
+import { DraftReview, draftReviewCopy } from "./draft-review";
 import { findCatalogWord } from "@/lib/curriculum/teacher-catalog";
 import { appendWordDraft, wordDraftHistory } from "@/lib/curriculum/teacher-drafts";
 import type { Locale } from "@/lib/i18n";
@@ -49,12 +51,14 @@ async function saveDraft(serial: number, previous: string, submission: string, f
   redirect(`${path}?draft=${result}#word-draft`);
 }
 
-export async function WordDraftEditor({ database, serial, locale, status }: {
-  database: Pool; serial: number; locale: Locale; status?: string | string[];
+export async function WordDraftEditor({ database, serial, locale, status, teacherId, workflow }: {
+  database: Pool; serial: number; locale: Locale; teacherId: string; status?: string | string[]; workflow?: string | string[];
 }) {
   const t = copy[locale];
   const history = await wordDraftHistory(database, serial);
   const latest = history[0];
+  const reviews = await draftReviewStates(database, history.map(({ sequence }) => sequence));
+  const reviewLabels = draftReviewCopy[locale];
   const submission = randomUUID();
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
 
@@ -69,12 +73,19 @@ export async function WordDraftEditor({ database, serial, locale, status }: {
     {status === "saved" && <p role="status">{t.saved}</p>}
     {(status === "invalid" || status === "unavailable" || status === "conflict") &&
       <p className="form-error" role="alert">{t[status]}</p>}
+    {(workflow === "sent" || workflow === "decided") && <p role="status">{reviewLabels[workflow]}</p>}
+    {(workflow === "invalid" || workflow === "unavailable") && <p role="alert">{reviewLabels[workflow]}</p>}
+    {latest && <DraftReview serial={serial} sequence={latest.sequence} versionOwner={latest.teacher_id}
+      teacherId={teacherId} latest locale={locale} review={reviews.get(latest.sequence)} />}
     <details className="teacher-section">
       <summary>{t.history}</summary>
       {history.length ? <ol>{history.map((version) => <li key={version.sequence}>
         <p>{version.editor ?? t.removed} · {date.format(version.created_at)} UTC</p>
         <p className="teacher-cell-text">{version.gloss}</p>
         <p className="teacher-cell-text" lang="zh-Hans">{version.example}</p>
+        {version.sequence !== latest?.sequence && reviews.has(version.sequence) &&
+          <DraftReview serial={serial} sequence={version.sequence} versionOwner={version.teacher_id}
+            teacherId={teacherId} latest={false} locale={locale} review={reviews.get(version.sequence)} />}
       </li>)}</ol> : <p>{t.empty}</p>}
     </details>
   </section>;
