@@ -76,7 +76,7 @@ node scripts/probe-practice-voice.mjs ./public/audio/dining/2/fish.mp3 '今天'
 
 ## 教师词汇审查
 
-授权教师进入 `/teacher/curriculum`，可按词形、拼音、官方编号、等级和待审标记检索 HSK 1–3 的 1000 条记录。词表保留官方等级标签以及印刷页和 PDF 页。142 条记录带既有提取审查标记，尚未进行逐条人工审校。官方字段为只读。人工审查记录见下节，内容编辑和发布仍待开发。
+授权教师进入 `/teacher/curriculum`，可按词形、拼音、官方编号、等级和待审标记检索 HSK 1–3 的 1000 条记录。词表保留官方等级标签以及印刷页和 PDF 页。142 条记录带既有提取审查标记，尚未进行逐条人工审校。官方字段为只读。人工审查与教学草稿见下节，发布仍待开发。
 
 目录源自 [已核验提取稿](https://github.com/cecilia495/chinese/tree/2153419/curriculum)。要重新生成，请在已校验的提取目录可用时运行：
 
@@ -91,3 +91,9 @@ python scripts/import-hsk-catalog.py /path/to/checked/curriculum
 迁移 `007_curriculum_reviews.sql` 新增逐项审查记录。教师打开某个词条后可标记「已核对」或「需复查」，后者需填写备注。词表显示最新决定，详情显示最近 30 条历史。官方原词条与自动提取标记独立保留。写入时再次验证教师资格，重复提交不会产生第二条审查记录。
 
 在空白隔离数据库运行迁移并启动测试站点后，设置 `DATABASE_URL`、`TEACHER_REVIEW_TEST_URL`，运行 `node scripts/test-teacher-hsk-review.mjs`。该脚本创建测试用户并暂时授予教师角色。已验证移动端审查、备注约束、重复提交、两次状态变更、历史保留、列表反映最新状态及撤销权限后无法保存。未部署到生产站点。
+
+### 教学释义和例句草稿
+
+迁移 `008_curriculum_drafts.sql` 新增词条教学草稿版本表。教师可保存教学释义和中文例句，最近 30 个版本可查看。保存时再次验证教师权限，并检查表单所基于的版本。旧标签页不能覆盖较新草稿。官方大纲字段只读，草稿仅在教师端展示。
+
+在独立空白数据库运行迁移并启动测试站点，设置 `DATABASE_URL` 和 `TEACHER_DRAFT_TEST_URL`，运行 `node scripts/test-teacher-hsk-drafts.mjs`。移动端浏览器测试通过，覆盖访问拒绝、连续保存、版本历史、两标签页冲突、官方字段保留和权限撤销。此功能未部署到生产站点，草稿送审及发布仍待开发。
