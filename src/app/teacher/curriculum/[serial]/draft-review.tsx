@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { decideDraftReview, submitDraftForReview, type DraftReviewState } from "@/lib/curriculum/draft-workflow";
@@ -77,6 +78,10 @@ export function DraftReview({ serial, sequence, versionOwner, teacherId, latest,
     {review?.reviewed_at && <p>
       {review.reviewer || "—"} · {new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(review.reviewed_at)} UTC
     </p>}
+    {review && !dedicatedVersion && <Link className="lesson-secondary"
+      href={`/teacher/curriculum/${serial}/versions/${sequence}`}>
+      {locale === "zh" ? "打开送审版本" : "Open submitted version"}
+    </Link>}
     {review?.note && <p className="teacher-cell-text">{review.note}</p>}
   </div>;
 }

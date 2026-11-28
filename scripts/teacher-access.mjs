@@ -10,9 +10,9 @@ for (const file of [".env.local", ".env"]) {
 
 const [action, teacher, learner] = process.argv.slice(2);
 const scoped = action === "assign" || action === "unassign";
-if (!process.env.DATABASE_URL || !teacher || !["grant", "revoke", "assign", "unassign"].includes(action) ||
+if (!process.env.DATABASE_URL || !teacher || !["grant", "revoke", "assign", "unassign", "grant-publisher", "revoke-publisher"].includes(action) ||
     (scoped ? !learner : Boolean(learner))) {
-  console.error("Set DATABASE_URL, then run: npm run teacher:access -- grant|revoke teacher-email OR assign|unassign teacher-email learner-email");
+  console.error("Set DATABASE_URL, then run: npm run teacher:access -- grant|revoke|grant-publisher|revoke-publisher teacher-email OR assign|unassign teacher-email learner-email");
   process.exit(1);
 }
 
@@ -26,6 +26,10 @@ try {
     await database.query("INSERT INTO teacher_roles (user_id) VALUES ($1) ON CONFLICT DO NOTHING", [id]);
   } else if (action === "revoke") {
     await database.query("DELETE FROM teacher_roles WHERE user_id = $1", [id]);
+  } else if (action === "grant-publisher") {
+    await database.query("INSERT INTO curriculum_publisher_roles (user_id) VALUES ($1) ON CONFLICT DO NOTHING", [id]);
+  } else if (action === "revoke-publisher") {
+    await database.query("DELETE FROM curriculum_publisher_roles WHERE user_id = $1", [id]);
   } else {
     const learnerQuery = await database.query(
       'SELECT p.user_id FROM learner_profiles p JOIN "user" u ON u.id = p.user_id WHERE lower(u.email) = lower($1)', [learner],

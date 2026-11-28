@@ -5,11 +5,12 @@ import { reviewQueueCopy } from "@/lib/curriculum/review-queue-copy";
 import { findCatalogWord } from "@/lib/curriculum/teacher-catalog";
 import { getViewer } from "@/lib/preferences";
 import { teacherAccess } from "@/lib/teacher";
+import { PublicationPanel } from "./publication";
 import { DraftReview, draftReviewCopy } from "../../draft-review";
 
 export default async function ReviewVersionPage({ params, searchParams }: {
   params: Promise<{ serial: string; version: string }>;
-  searchParams: Promise<{ workflow?: string | string[] }>;
+  searchParams: Promise<{ workflow?: string | string[]; publication?: string | string[] }>;
 }) {
   const access = await teacherAccess();
   if (access.status !== 200) redirect("/teacher/curriculum");
@@ -22,7 +23,7 @@ export default async function ReviewVersionPage({ params, searchParams }: {
   const { preferences: { locale } } = await getViewer();
   const t = reviewQueueCopy[locale];
   const status = draftReviewCopy[locale];
-  const { workflow } = await searchParams;
+  const { workflow, publication } = await searchParams;
 
   return <section className="subpage teacher">
     <Link className="back" href="/teacher/curriculum/review-queue">{t.title}</Link>
@@ -39,6 +40,8 @@ export default async function ReviewVersionPage({ params, searchParams }: {
       {workflow === "decided" && <p role="status">{status.decided}</p>}
       {(workflow === "invalid" || workflow === "unavailable") && <p role="alert">{status[workflow]}</p>}
     </div>
+    <PublicationPanel database={access.database} teacher={access.teacherId} serial={word.serial}
+      version={version} approved={draft.decision === "approved"} locale={locale} status={publication} />
     <Link className="lesson-secondary" href={`/teacher/curriculum/${serial}`}>{t.current}</Link>
   </section>;
 }
