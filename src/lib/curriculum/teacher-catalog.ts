@@ -7,6 +7,12 @@ function normalize(text: string) {
   return text.normalize("NFKD").replace(/\p{Mark}/gu, "").toLowerCase();
 }
 
+export function findCatalogWord(serial: string) {
+  if (!/^[1-9][0-9]{0,3}$/.test(serial)) return undefined;
+  const entry = catalog[Number(serial) - 1];
+  return entry?.serial === Number(serial) ? entry : undefined;
+}
+
 export function filterTeacherCatalog(input: Params) {
   const query = typeof input.q === "string" ? input.q.trim().slice(0, 60) : "";
   const level = input.level === "1" || input.level === "2" || input.level === "3" ? input.level : "";

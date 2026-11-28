@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { filterTeacherCatalog } from "@/lib/curriculum/teacher-catalog";
+import { reviewCopy } from "@/lib/curriculum/review-copy";
+import { latestWordReviews } from "@/lib/curriculum/teacher-reviews";
 import { getViewer } from "@/lib/preferences";
 import { teacherAccess } from "@/lib/teacher";
 import { teacherCopy } from "@/lib/teacher-i18n";
@@ -17,6 +19,7 @@ export default async function TeacherCurriculumPage({ searchParams }: {
   const { preferences: { locale } } = await getViewer();
   const t = teacherCopy[locale];
   const copy = labels[locale];
+  const review = reviewCopy[locale];
   const access = await teacherAccess();
   if (access.status !== 200) return <section className="subpage">
     <h1>{t.curriculum}</h1>
@@ -25,6 +28,7 @@ export default async function TeacherCurriculumPage({ searchParams }: {
   </section>;
 
   const result = filterTeacherCatalog(await searchParams);
+  const latest = await latestWordReviews(access.database, result.rows.map(({ serial }) => serial));
 
   return <section className="subpage teacher">
     <Link className="back" href="/teacher">{t.back}</Link>
@@ -47,13 +51,14 @@ export default async function TeacherCurriculumPage({ searchParams }: {
       </form>
       <p className="status">{copy.result} · {result.total}</p>
       {result.rows.length ? <div className="teacher-table"><table>
-        <thead><tr>{[copy.serial, copy.word, copy.pinyin, t.level, copy.pos, copy.source, copy.review]
+        <thead><tr>{[copy.serial, copy.word, copy.pinyin, t.level, copy.pos, copy.source, copy.review, review.state]
           .map((label) => <th key={label} scope="col">{label}</th>)}</tr></thead>
         <tbody>{result.rows.map((entry) => <tr key={entry.serial}>
-          <td>{entry.serial}</td><td lang="zh-Hans">{entry.word}</td><td lang="zh-Latn">{entry.pinyin}</td>
+          <td>{entry.serial}</td><td lang="zh-Hans"><Link href={`/teacher/curriculum/${entry.serial}`}>{entry.word}</Link></td><td lang="zh-Latn">{entry.pinyin}</td>
           <td>{entry.levelLabel}</td><td lang="zh-Hans">{entry.partOfSpeech || "—"}</td>
           <td>{entry.printedPage} / {entry.pdfPage}</td>
           <td lang="zh-Hans">{entry.reviewFlags.join("；") || "—"}</td>
+          <td>{review[latest.get(entry.serial) ?? "pending"]}</td>
         </tr>)}</tbody>
       </table></div> : <p>{t.none}</p>}
       {result.lastPage > 1 && <div className="lesson-actions">
