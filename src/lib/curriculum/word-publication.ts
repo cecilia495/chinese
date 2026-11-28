@@ -12,6 +12,14 @@ export async function activePublishedWord(database: Pool, serial: number) {
   return word;
 }
 
+export async function publishedWordSerials(database: Pool) {
+  const { rows } = await database.query<{ word_serial: number }>(
+    `SELECT p.word_serial FROM hsk_word_publications p
+     JOIN hsk_draft_reviews r ON r.draft_sequence = p.draft_sequence AND r.decision = 'approved'`,
+  );
+  return new Set(rows.map(({ word_serial }) => word_serial));
+}
+
 export async function publisherAccess(database: Pool, teacher: string) {
   const { rowCount } = await database.query("SELECT 1 FROM curriculum_publisher_roles WHERE user_id = $1", [teacher]);
   return rowCount === 1;

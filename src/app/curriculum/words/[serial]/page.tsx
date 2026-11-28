@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { findCatalogWord } from "@/lib/curriculum/teacher-catalog";
+import { publicCatalogCopy } from "@/lib/curriculum/public-catalog-copy";
+import { findCatalogWord, publicCatalogPath } from "@/lib/curriculum/teacher-catalog";
 import { activePublishedWord } from "@/lib/curriculum/word-publication";
 import { getDatabase } from "@/lib/db";
 import { getViewer } from "@/lib/preferences";
-import { dictionaries } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +18,7 @@ export default async function PublicWordPage({ params }: { params: Promise<{ ser
 
   const { preferences: { locale } } = await getViewer();
   return <section className="subpage lesson">
-    <Link className="back" href="/">{dictionaries[locale].back}</Link>
+    <Link className="back" href={publicCatalogPath}>{publicCatalogCopy[locale].back}</Link>
     <p className="status">HSK {entry.levelLabel} · #{entry.serial}</p>
     <h1 lang="zh-Hans">{entry.word}</h1>
     <p lang="zh-Latn">{entry.pinyin}</p>

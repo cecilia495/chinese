@@ -117,3 +117,9 @@ python scripts/import-hsk-catalog.py /path/to/checked/curriculum
 在送审版本专页，发布人可发布已通过的版本或撤回当前生效版本。旧页面不能撤回刚被替换的新版本。公开地址为 `/curriculum/words/[serial]`，只展示有效释义、例句及官方词条信息。审核人、作者、内部备注和未发布草稿不在公开页面展示。该动态地址只在完整版 Node.js 环境中提供。
 
 在独立空白数据库运行迁移并启动测试站点，设置 `DATABASE_URL` 和 `TEACHER_PUBLICATION_TEST_URL`，运行 `node scripts/test-teacher-word-publication.mjs`。本地测试通过发布角色、待审拒绝、匿名只读、版本替换、过期页面撤回拒绝、撤回后不可读以及审计事件。未执行生产部署或发布真实草稿。
+
+### 学生公开词表
+
+完整版页脚链接到 `/curriculum/words`。目录按官方编号、汉字、拼音和 HSK 等级检索，支持不输入声调符号以及每页 30 条的分页。目录、详情均从当前生效且获审核通过的版本读取。撤回后，记录从目录移除，公共地址不再提供释义和例句。此阶段不需要新迁移，依赖 `011_curriculum_publications.sql`。
+
+在空白隔离数据库运行迁移并启动测试站点，设置 `DATABASE_URL` 和 `PUBLIC_CATALOG_TEST_URL`，运行 `node scripts/test-public-hsk-catalog.mjs`。375 像素宽度的 Chromium 测试验证了入口、空状态、32 条发布词条分页、拼音与等级筛选、私有内容排除及撤回后的列表和详情。生产部署尚未执行。

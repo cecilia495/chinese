@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BookOpen, ChartNoAxesColumnIncreasing, ChevronDown, Globe2, Settings, UserRound } from "lucide-react";
+import { publicCatalogCopy } from "@/lib/curriculum/public-catalog-copy";
 import { dictionaries } from "@/lib/i18n";
 import { getViewer } from "@/lib/preferences";
 import "./globals.css";
@@ -40,6 +41,7 @@ export default async function Layout({ children }: Readonly<{ children: React.Re
         <main id="main" className="main">{children}</main>
         <footer className="site-footer">
           <nav aria-label={t.personal}>
+            <Link href="/curriculum/words">{publicCatalogCopy[locale].title}</Link>
             <Link href="/vocabulary"><BookOpen size={18} aria-hidden="true" />{t.vocabulary}</Link>
             <Link href="/progress"><ChartNoAxesColumnIncreasing size={18} aria-hidden="true" />{t.progress}</Link>
           </nav>
