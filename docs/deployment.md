@@ -56,3 +56,14 @@ npm run data:restore -- /secure/mandarin-before-upgrade
 - 使用本地 SenseVoice 和 MeloTTS，经过应用的语音接口实际识别普通话测试音频，并合成、解码了回复。对话模型在这次验收中使用测试服务。
 
 生产域名、代理、存储策略、模型商服务及实体麦克风需要部署后的真实环境验收。
+
+## HSK 2 语音试点验收
+
+静态访客环境可继续运行引导课程。启用真实多轮语音的 Node.js 环境使用以下预检：
+
+```sh
+npm run deploy:check -- --production --require-voice
+node scripts/probe-practice-voice.mjs ./public/audio/dining/2/fish.mp3 '今天'
+```
+
+第一条检查配置和数据库迁移台账。第二条会把所选的非私密测试 MP3 发送给已配置的服务，执行一次识别、两轮文字对话和一次语音合成。它会消耗服务额度，输出仅包含检查结果。测试通过后，再使用 HSK 2 测试账号在浏览器检查真实录音、两轮追问、语音播放、键入替代、网络失败重试和练习小结。探针通过不代表上述浏览器与教学验收已完成。

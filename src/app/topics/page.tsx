@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getDiningLesson } from "@/lib/dining";
+import { diningCopy } from "@/lib/dining-i18n";
 import { dictionaries } from "@/lib/i18n";
 import { getViewer } from "@/lib/preferences";
 import { practiceCopy } from "@/lib/practice-i18n";
@@ -34,7 +35,10 @@ export default async function TopicPage() {
       {!lesson ? <div className="panel">{t.unavailable}</div>
         : user && services.model
           ? <Conversation key={level} level={level} kind="topic" viewerKey={user.id} locale={locale} voice={services} topic={card} />
-          : <PracticeAccess locale={locale} account={Boolean(user)} configured={accountsEnabled && services.model}>{card}</PracticeAccess>}
+          : <PracticeAccess locale={locale} account={Boolean(user)} configured={accountsEnabled && services.model}>
+            {card}
+            <Link className="lesson-secondary" href="/learn">{diningCopy[locale].guided}</Link>
+          </PracticeAccess>}
     </section>
   );
 }

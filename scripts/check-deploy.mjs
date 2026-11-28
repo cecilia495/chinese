@@ -5,6 +5,7 @@ import { loadOperationsEnv } from "./operations-env.mjs";
 
 loadOperationsEnv();
 const production = process.argv.includes("--production");
+const requireVoice = process.argv.includes("--require-voice");
 const env = process.env;
 const errors = [];
 const url = (name, protocols) => {
@@ -21,6 +22,16 @@ const requireAll = (names) => {
   const missing = names.filter((name) => !env[name]);
   if (missing.length && missing.length < names.length) errors.push(`Incomplete configuration: ${missing.join(", ")}.`);
 };
+
+if (requireVoice) {
+  const voiceVariables = [
+    "DATABASE_URL", "BETTER_AUTH_URL", "BETTER_AUTH_SECRET",
+    "PRACTICE_API_BASE", "PRACTICE_API_KEY", "PRACTICE_CHAT_MODEL",
+    "PRACTICE_ASR_MODEL", "PRACTICE_TTS_MODEL", "PRACTICE_TTS_VOICE",
+  ];
+  const missing = voiceVariables.filter((name) => !env[name]);
+  if (missing.length) errors.push(`Voice deployment requires: ${missing.join(", ")}.`);
+}
 
 const databaseUrl = url("DATABASE_URL", ["postgres:", "postgresql:"]);
 const authUrl = url("BETTER_AUTH_URL", production && env.BETTER_AUTH_SECRET ? ["https:"] : ["http:", "https:"]);
