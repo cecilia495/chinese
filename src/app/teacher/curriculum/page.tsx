@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { reviewQueueCopy } from "@/lib/curriculum/review-queue-copy";
 import { filterTeacherCatalog } from "@/lib/curriculum/teacher-catalog";
 import { reviewCopy } from "@/lib/curriculum/review-copy";
 import { latestWordReviews } from "@/lib/curriculum/teacher-reviews";
@@ -33,6 +34,7 @@ export default async function TeacherCurriculumPage({ searchParams }: {
   return <section className="subpage teacher">
     <Link className="back" href="/teacher">{t.back}</Link>
     <h1>{t.curriculum}</h1>
+    <Link className="lesson-secondary" href="/teacher/curriculum/review-queue">{reviewQueueCopy[locale].title}</Link>
     <p>{copy.note}</p>
     <section className="panel">
       <form action="/teacher/curriculum" method="get" className="teacher-filters">

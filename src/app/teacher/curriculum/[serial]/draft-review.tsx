@@ -30,28 +30,32 @@ async function submitVersion(serial: number, version: string) {
   redirect(`${path}?workflow=${saved ? "sent" : "unavailable"}#word-draft`);
 }
 
-async function decideVersion(serial: number, version: string, form: FormData) {
+async function decideVersion(serial: number, version: string, dedicatedVersion: boolean, form: FormData) {
   "use server";
 
   const access = await teacherAccess();
   if (access.status !== 200) redirect("/teacher/curriculum");
-  const path = `/teacher/curriculum/${serial}`;
+  const wordPath = `/teacher/curriculum/${serial}`;
+  const path = dedicatedVersion ? `${wordPath}/versions/${version}` : wordPath;
+  const anchor = dedicatedVersion ? "" : "#word-draft";
   const decision = form.get("decision");
   const rawNote = form.get("note");
   const note = typeof rawNote === "string" ? rawNote.trim() : "";
   if ((decision !== "approved" && decision !== "returned") || note.length > 600 || (decision === "returned" && !note)) {
-    redirect(`${path}?workflow=invalid#word-draft`);
+    redirect(`${path}?workflow=invalid${anchor}`);
   }
   const saved = await decideDraftReview(access.database, {
     serial, sequence: version, teacher: access.teacherId, decision, note,
   }).catch(() => false);
-  revalidatePath(path);
-  redirect(`${path}?workflow=${saved ? "decided" : "unavailable"}#word-draft`);
+  revalidatePath(wordPath);
+  revalidatePath("/teacher/curriculum/review-queue");
+  if (dedicatedVersion) revalidatePath(path);
+  redirect(`${path}?workflow=${saved ? "decided" : "unavailable"}${anchor}`);
 }
 
-export function DraftReview({ serial, sequence, versionOwner, teacherId, latest, locale, review }: {
+export function DraftReview({ serial, sequence, versionOwner, teacherId, latest, locale, review, dedicatedVersion = false }: {
   serial: number; sequence: string; versionOwner: string | null; teacherId: string;
-  latest: boolean; locale: Locale; review?: DraftReviewState;
+  latest: boolean; locale: Locale; review?: DraftReviewState; dedicatedVersion?: boolean;
 }) {
   const t = draftReviewCopy[locale];
   const state = review ? review.decision ?? "pending" : "unsubmitted";
@@ -62,7 +66,7 @@ export function DraftReview({ serial, sequence, versionOwner, teacherId, latest,
     {!review && latest && mine && <form action={submitVersion.bind(null, serial, sequence)}>
       <button className="lesson-secondary" type="submit">{t.submit}</button>
     </form>}
-    {review && !review.decision && !mine && <form className="preferences" action={decideVersion.bind(null, serial, sequence)}>
+    {review && !review.decision && !mine && <form className="preferences" action={decideVersion.bind(null, serial, sequence, dedicatedVersion)}>
       <label>{t.choose}<select name="decision" required defaultValue="approved">
         <option value="approved">{t.approved}</option>
         <option value="returned">{t.returned}</option>

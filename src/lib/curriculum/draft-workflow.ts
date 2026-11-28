@@ -46,3 +46,39 @@ export async function decideDraftReview(database: Pool, input: {
   );
   return result.rowCount === 1;
 }
+
+export function isDraftSequence(value: unknown): value is string {
+  return typeof value === "string" && /^[1-9][0-9]{0,18}$/.test(value)
+    && (value.length < 19 || value <= "9223372036854775807");
+}
+
+const reviewPageSize = 25;
+
+export async function pendingDraftReviews(database: Pool, teacherId: string, after: string) {
+  const { rows } = await database.query<{
+    draft_sequence: string; word_serial: number; submitted_at: Date; author: string | null;
+  }>(`SELECT r.draft_sequence, d.word_serial, r.submitted_at, u.name AS author
+      FROM hsk_draft_reviews r
+      JOIN hsk_word_drafts d ON d.sequence = r.draft_sequence
+      LEFT JOIN "user" u ON u.id = d.teacher_id
+      WHERE r.decision IS NULL AND r.draft_sequence > $2
+        AND r.submitted_by IS DISTINCT FROM $1 AND d.teacher_id IS DISTINCT FROM $1
+      ORDER BY r.draft_sequence LIMIT $3`, [teacherId, after, reviewPageSize + 1]);
+  return {
+    entries: rows.slice(0, reviewPageSize),
+    next: rows.length > reviewPageSize ? rows[reviewPageSize - 1].draft_sequence : null,
+  };
+}
+
+export async function submittedDraftVersion(database: Pool, serial: number, version: string) {
+  const { rows: [row] } = await database.query<DraftReviewState & {
+    teacher_id: string | null; author: string | null; gloss: string; example: string;
+  }>(`SELECT r.draft_sequence, r.decision, r.note, r.submitted_at, r.reviewed_at, reviewer.name AS reviewer,
+             d.teacher_id, author.name AS author, d.gloss, d.example
+      FROM hsk_draft_reviews r
+      JOIN hsk_word_drafts d ON d.sequence = r.draft_sequence
+      LEFT JOIN "user" reviewer ON reviewer.id = r.reviewed_by
+      LEFT JOIN "user" author ON author.id = d.teacher_id
+      WHERE d.word_serial = $1 AND r.draft_sequence = $2`, [serial, version]);
+  return row;
+}

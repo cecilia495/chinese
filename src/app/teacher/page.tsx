@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { reviewQueueCopy } from "@/lib/curriculum/review-queue-copy";
 import { getViewer } from "@/lib/preferences";
 import { levels } from "@/lib/learner";
 import { practiceKinds } from "@/lib/practice";
@@ -29,6 +30,7 @@ export default async function TeacherPage({ searchParams }: { searchParams: Prom
     <Link className="back" href="/account?next=teacher">{t.account}</Link>
     <h1>{t.title}</h1>
     <Link className="lesson-secondary" href="/teacher/curriculum">{t.curriculum}</Link>
+    <Link className="lesson-secondary" href="/teacher/curriculum/review-queue">{reviewQueueCopy[locale].title}</Link>
     <details className="panel">
       <summary>{t.students} · {students.length}</summary>
       {students.length ? <ul>{students.map((student) => (

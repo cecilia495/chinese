@@ -102,4 +102,10 @@ python scripts/import-hsk-catalog.py /path/to/checked/curriculum
 
 迁移 `009_curriculum_draft_review.sql` 为每个草稿版本保留独立送审状态。作者可送审最新版本，另一位具有教师角色的账号可通过或退回，退回需要填写意见。一旦记录决定，该版本的决定就固定。后续版本重新送审，历史决定保留在对应版本。审核通过的内容仍在教师端，不会直接发布。
 
-在独立空白数据库运行迁移并启动测试站点，设置 `DATABASE_URL` 和 `TEACHER_WORKFLOW_TEST_URL`，运行 `node scripts/test-teacher-draft-workflow.mjs`。已验证作者送审、同事通过、版本隔离、退回意见必填、权限撤销后拒绝操作和退回状态。待审队列、发布与撤回仍待实现。
+在独立空白数据库运行迁移并启动测试站点，设置 `DATABASE_URL` 和 `TEACHER_WORKFLOW_TEST_URL`，运行 `node scripts/test-teacher-draft-workflow.mjs`。已验证作者送审、同事通过、版本隔离、退回意见必填、权限撤销后拒绝操作和退回状态。待审队列见下节，发布与撤回仍待实现。
+
+### 教师待审队列
+
+迁移 `010_curriculum_review_queue.sql` 添加待审查询索引。教师后台和词表均链接到 `/teacher/curriculum/review-queue`。队列按版本编号分页，只显示其他教师送审且尚未作决定的版本。每项链接到专属版本详情，读取该版本的释义和例句，即使原词条已有更新草稿。通过或退回后，记录保留在版本详情并从队列消失。
+
+在独立空白数据库运行迁移并启动测试站点，设置 `DATABASE_URL` 和 `TEACHER_QUEUE_TEST_URL`，运行 `node scripts/test-teacher-review-queue.mjs`。手机宽度测试验证了匿名访问拒绝、排除自己的送审、指定旧版展示、审核退出队列、每页 25 项及权限撤销。生产部署尚未执行。
