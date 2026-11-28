@@ -28,6 +28,7 @@ export default async function TeacherPage({ searchParams }: { searchParams: Prom
   return <section className="subpage teacher">
     <Link className="back" href="/account?next=teacher">{t.account}</Link>
     <h1>{t.title}</h1>
+    <Link className="lesson-secondary" href="/teacher/curriculum">{t.curriculum}</Link>
     <details className="panel">
       <summary>{t.students} · {students.length}</summary>
       {students.length ? <ul>{students.map((student) => (

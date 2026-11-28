@@ -1,0 +1,38 @@
+import catalog from "./hsk-catalog.json";
+
+type Params = Record<string, string | string[] | undefined>;
+const pageSize = 30;
+
+function normalize(text: string) {
+  return text.normalize("NFKD").replace(/\p{Mark}/gu, "").toLowerCase();
+}
+
+export function filterTeacherCatalog(input: Params) {
+  const query = typeof input.q === "string" ? input.q.trim().slice(0, 60) : "";
+  const level = input.level === "1" || input.level === "2" || input.level === "3" ? input.level : "";
+  const review = input.review === "flagged" ? "flagged" : "";
+  const pageNumber = typeof input.page === "string" && /^[1-9][0-9]{0,3}$/.test(input.page)
+    ? Number(input.page) : 1;
+  const normalized = normalize(query);
+  const rows = catalog.filter((entry) => (
+    (!level || entry.level === level) &&
+    (!review || entry.reviewFlags.length > 0) &&
+    (!normalized || normalize(entry.word).includes(normalized)
+      || normalize(entry.pinyin).includes(normalized) || String(entry.serial) === normalized)
+  ));
+  const lastPage = Math.max(1, Math.ceil(rows.length / pageSize));
+  const page = Math.min(pageNumber, lastPage);
+  const params = new URLSearchParams();
+  if (query) params.set("q", query);
+  if (level) params.set("level", level);
+  if (review) params.set("review", review);
+
+  function pageLink(target: number) {
+    const next = new URLSearchParams(params);
+    if (target > 1) next.set("page", String(target));
+    return next.size ? `/teacher/curriculum?${next}` : "/teacher/curriculum";
+  }
+
+  return { query, level, review, rows: rows.slice((page - 1) * pageSize, page * pageSize),
+    total: rows.length, page, lastPage, pageLink };
+}

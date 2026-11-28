@@ -1,4 +1,5 @@
 const en = {
+  curriculum: "HSK vocabulary catalog",
   title: "Teacher workspace", denied: "Teacher access is required.", login: "Sign in as a teacher", account: "Teacher account",
   students: "Assigned learners", all: "All", student: "Anonymous learner ID", language: "Interface language", level: "HSK level",
   sessions: "Practice sessions", from: "From (UTC)", to: "Through (UTC)", kind: "Practice type",
@@ -14,6 +15,7 @@ const en = {
 };
 
 const zh: typeof en = {
+  curriculum: "HSK 词汇审查",
   title: "教师后台", denied: "需要教师权限。", login: "登录教师账户", account: "教师账户",
   students: "已分配的学生", all: "全部", student: "匿名学生 ID", language: "界面语言", level: "HSK 等级",
   sessions: "练习会话", from: "开始日期（UTC）", to: "截止日期（UTC）", kind: "练习方式",

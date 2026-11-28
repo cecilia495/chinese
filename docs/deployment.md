@@ -73,3 +73,15 @@ node scripts/probe-practice-voice.mjs ./public/audio/dining/2/fish.mp3 '今天'
 使用隔离 PostgreSQL 17、SenseVoice 本地识别、MeloTTS 本地合成和固定聊天测试应答，在 375 像素宽度运行 `scripts/test-hsk2-voice-pilot.mjs`。需提供 Playwright Core、Chromium 和含「鱼」「米饭」的测试 WAV，通过 `VOICE_PILOT_URL`、`PLAYWRIGHT_CHROMIUM` 和 `VOICE_PILOT_WAV` 配置。脚本会创建测试账号并注入一次识别失败，请仅用于隔离测试环境。
 
 通过了浏览器录音上传、故障提示、原录音重试、转写结果确认与发送、两轮对话接口、实际语音播放和结束小结展示。录音输入为测试 WAV，聊天与小结由测试替身返回。真实对话模型的理解与教学质量、生产服务和真实设备麦克风仍待验收。
+
+## 教师词汇审查
+
+授权教师进入 `/teacher/curriculum`，可按词形、拼音、官方编号、等级和待审标记检索 HSK 1–3 的 1000 条记录。词表保留官方等级标签以及印刷页和 PDF 页。142 条记录带既有提取审查标记，尚未进行逐条人工审校。本页是只读目录，编辑、审核流转和发布仍待开发。
+
+目录源自 [已核验提取稿](https://github.com/cecilia495/chinese/tree/2153419/curriculum)。要重新生成，请在已校验的提取目录可用时运行：
+
+```sh
+python scripts/import-hsk-catalog.py /path/to/checked/curriculum
+```
+
+构建检查和隔离 PostgreSQL 环境中的手机宽度浏览器测试通过。验证了匿名与普通学生无法看到词表、教师授权与撤销、分页、拼音与等级组合筛选、待审筛选、来源页码，以及响应的 no-store 标头。该页面需要完整版账号和数据库。
