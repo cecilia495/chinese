@@ -24,6 +24,9 @@ export default async function TopicPage() {
         <p className="status">HSK {level}</p>
         <h2>{p.topic}</h2>
         <p>{lesson.goal[locale]}</p>
+        {level === "2" && services.model && <ol>
+          {p.taskHsk2.map((item) => <li key={item}>{item}</li>)}
+        </ol>}
       </div>
     </div>
   );

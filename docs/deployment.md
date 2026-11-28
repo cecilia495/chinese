@@ -67,3 +67,9 @@ node scripts/probe-practice-voice.mjs ./public/audio/dining/2/fish.mp3 '今天'
 ```
 
 第一条检查配置和数据库迁移台账。第二条会把所选的非私密测试 MP3 发送给已配置的服务，执行一次识别、两轮文字对话和一次语音合成。它会消耗服务额度，输出仅包含检查结果。测试通过后，再使用 HSK 2 测试账号在浏览器检查真实录音、两轮追问、语音播放、键入替代、网络失败重试和练习小结。探针通过不代表上述浏览器与教学验收已完成。
+
+### 本地浏览器回归记录
+
+使用隔离 PostgreSQL 17、SenseVoice 本地识别、MeloTTS 本地合成和固定聊天测试应答，在 375 像素宽度运行 `scripts/test-hsk2-voice-pilot.mjs`。需提供 Playwright Core、Chromium 和含「鱼」「米饭」的测试 WAV，通过 `VOICE_PILOT_URL`、`PLAYWRIGHT_CHROMIUM` 和 `VOICE_PILOT_WAV` 配置。脚本会创建测试账号并注入一次识别失败，请仅用于隔离测试环境。
+
+通过了浏览器录音上传、故障提示、原录音重试、转写结果确认与发送、两轮对话接口、实际语音播放和结束小结展示。录音输入为测试 WAV，聊天与小结由测试替身返回。真实对话模型的理解与教学质量、生产服务和真实设备麦克风仍待验收。

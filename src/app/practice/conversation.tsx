@@ -116,10 +116,10 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
     if (transcript.current) transcript.current.scrollTop = transcript.current.scrollHeight;
   }, [session?.turns.length]);
 
-  function explain(error: unknown, speech = false) {
+  function explain(error: unknown, fallback = t.error) {
     if (error instanceof PracticeError && error.status === 429) return t.limited;
     if (error instanceof PracticeError && error.status === 401) return t.unavailable;
-    return speech ? t.speechError : t.error;
+    return fallback;
   }
 
   async function playReply(id: string, position: number, rate: number, automatic = false) {
@@ -161,7 +161,7 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
         if (!interrupted) throw error;
       });
     } catch (error) {
-      if (active.current && !controller.signal.aborted) setError(explain(error, true));
+      if (active.current && !controller.signal.aborted) setError(explain(error, t.playbackFailed));
     } finally {
       if (audioRequest.current === controller) audioRequest.current = null;
       if (active.current && !controller.signal.aborted) setLoadingAudio(false);
@@ -243,7 +243,7 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
         setRecording(undefined);
       }
     } catch (error) {
-      if (active.current) setError(explain(error, true));
+      if (active.current) setError(explain(error, t.recognitionFailed));
     } finally {
       operation.current = false;
       if (active.current) setRecognizing(false);
@@ -271,7 +271,7 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
       onPlaying={(event) => { if (!event.currentTarget.paused) setPlayback("speaking"); }}
       onWaiting={(event) => { if (!event.currentTarget.paused) setPlayback("buffering"); }}
       onPause={() => setPlayback("idle")} onEnded={() => setPlayback("idle")}
-      onEmptied={() => setPlayback("idle")} onError={() => { setPlayback("idle"); setError(t.speechError); }} />
+      onEmptied={() => setPlayback("idle")} onError={() => { setPlayback("idle"); setError(t.playbackFailed); }} />
   );
   const role = kind === "topic" ? t.waiter : t.partner;
   const turnLimit = (session?.turns.length ?? 0) >= maxPracticeTurns;
