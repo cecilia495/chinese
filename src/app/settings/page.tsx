@@ -28,7 +28,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
       {!needsSetup && <Link className="back" href="/">{t.back}</Link>}
       <h1>{title}</h1>
       <form className="panel preferences" action={savePreferences}>
-        {entry === "speaking" && <input type="hidden" name="entry" value="speaking" />}
+        {(entry === "speaking" || entry === "learning") && <input type="hidden" name="entry" value={entry} />}
         <label htmlFor="locale">{t.language}</label>
         <div className="select-wrap">
           <select id="locale" name="locale" defaultValue={locale}>

@@ -179,3 +179,24 @@ export async function synthesizeMandarin(text: string, preference: string | null
   }
   return response.body;
 }
+
+export const hsk2Replies = [
+  "很好吃。你想吃鱼还是面条儿？",
+  "好。你还想吃什么？",
+  "好。你想喝茶吗？",
+  "好的，谢谢！",
+  "你想吃鱼吗？",
+] as const;
+
+export async function selectHsk2Reply(text: string, history: string[]) {
+  const result = await completion(
+    "你是 HSK 2 餐厅店员。按交流意图选择最合适的回复。只返回 JSON 字段 choice，值为下面回复的编号。不能输出其他句子。\n"
+      + hsk2Replies.map((line, index) => `${index}: ${line}`).join("\n"),
+    [{ role: "user", content: JSON.stringify({ earlierStudentMessages: history, text }) }],
+  );
+  const choice = result.choice;
+  if (typeof choice !== "number" || !Number.isInteger(choice) || !hsk2Replies[choice]) {
+    return { reply: hsk2Replies[4], choice: 4, simplified: true };
+  }
+  return { reply: hsk2Replies[choice], choice, simplified: false };
+}

@@ -24,7 +24,13 @@ function databaseTarget(connectionString) {
 const { DATABASE_URL } = process.env;
 const directUrl = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_DIRECT_URL;
 const preview = process.env.VERCEL_ENV === "preview";
-if (preview || DATABASE_URL || directUrl) {
+const production = process.env.VERCEL_ENV === "production";
+if (production) {
+  const required = ["BETTER_AUTH_SECRET", "PRACTICE_API_BASE", "PRACTICE_API_KEY", "PRACTICE_CHAT_MODEL"];
+  if (required.some((name) => !process.env[name])) throw new Error("Production account or AI configuration is incomplete.");
+  if (process.env.AUTH_DISABLE_SIGNUP === "true") throw new Error("Production student registration is disabled.");
+}
+if (preview || production || DATABASE_URL || directUrl) {
   if (!DATABASE_URL || !directUrl) {
     throw new Error("Configure DATABASE_URL (pooled) and DATABASE_URL_UNPOOLED or DATABASE_DIRECT_URL (direct).");
   }

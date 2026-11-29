@@ -44,5 +44,6 @@ export async function savePreferences(form: FormData) {
     redirect("/settings?error=save");
   }
 
+  if (form.get("entry") === "learning") redirect(`/learn/topics?level=${level === "7–9" ? "7" : level}`);
   redirect(form.get("entry") === "speaking" ? "/topics#restaurant-practice" : "/");
 }
