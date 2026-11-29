@@ -1,3 +1,4 @@
+import { minimumPasswordLength } from "@/lib/password-policy";
 const en = {
   home: "Home",
   skip: "Skip to content",
@@ -26,7 +27,7 @@ const en = {
     name: "Name",
     email: "Email",
     password: "Password",
-    passwordHelp: "Use at least 12 characters.",
+    passwordHelp: `Use at least ${minimumPasswordLength} characters.`,
     pending: "Please wait…",
     disabled: "Accounts are unavailable on this installation.",
     rateLimit: "Too many attempts. Try again shortly.",
@@ -74,7 +75,7 @@ const zh: Dictionary = {
     name: "姓名",
     email: "电子邮箱",
     password: "密码",
-    passwordHelp: "请至少输入 12 个字符。",
+    passwordHelp: `请至少输入 ${minimumPasswordLength} 个字符。`,
     pending: "请稍候…",
     disabled: "当前站点暂未开放账户功能。",
     rateLimit: "尝试次数过多，请稍后再试。",

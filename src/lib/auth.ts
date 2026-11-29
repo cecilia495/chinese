@@ -1,3 +1,4 @@
+import { minimumPasswordLength } from "@/lib/password-policy";
 import { additionalSiteOrigins, siteOrigin } from "@/lib/site-origin";
 import { betterAuth } from "better-auth";
 import { toNextJsHandler } from "better-auth/next-js";
@@ -16,7 +17,7 @@ function createAuth() {
     secret,
     database,
     emailAndPassword: {
-      enabled: true, minPasswordLength: 12, maxPasswordLength: 128,
+      enabled: true, minPasswordLength: minimumPasswordLength, maxPasswordLength: 128,
       disableSignUp: process.env.AUTH_DISABLE_SIGNUP === "true",
     },
     rateLimit: { enabled: true, storage: "database", window: 60, max: 120 },

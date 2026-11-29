@@ -1,5 +1,6 @@
 "use client";
 
+import { minimumPasswordLength } from "@/lib/password-policy";
 import { createAuthClient } from "better-auth/react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -51,7 +52,7 @@ export function AuthForm({ labels, destination = "/", allowRegistration = true }
       <input id="email" name="email" type="email" autoComplete="email" maxLength={254} required />
       <label htmlFor="password">{labels.password}</label>
       <input id="password" name="password" type="password" autoComplete={registering ? "new-password" : "current-password"}
-        minLength={registering ? 12 : undefined} maxLength={128} required aria-describedby={registering ? "password-help" : undefined} />
+        minLength={registering ? minimumPasswordLength : undefined} maxLength={128} required aria-describedby={registering ? "password-help" : undefined} />
       {registering && <p id="password-help">{labels.passwordHelp}</p>}
       {error && <p className="form-error" role="alert">{error}</p>}
       <button className="button" type="submit" disabled={pending}>
