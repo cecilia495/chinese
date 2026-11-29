@@ -1,0 +1,92 @@
+[
+  {
+    "id": "L1-relations-001",
+    "topic_id": "L1-relations",
+    "level": 1,
+    "title_zh": "你好，老师",
+    "status": "draft",
+    "word_bank": [
+      {
+        "word_id": 221,
+        "role": "new"
+      },
+      {
+        "word_id": 146,
+        "role": "new"
+      },
+      {
+        "word_id": 71,
+        "role": "new"
+      },
+      {
+        "word_id": 107,
+        "role": "new"
+      },
+      {
+        "word_id": 211,
+        "role": "new"
+      },
+      {
+        "word_id": 188,
+        "role": "new"
+      },
+      {
+        "word_id": 115,
+        "role": "new"
+      },
+      {
+        "word_id": 241,
+        "role": "new"
+      },
+      {
+        "word_id": 272,
+        "role": "new"
+      }
+    ],
+    "collocations": [
+      {
+        "text_zh": "老师好",
+        "word_ids": [
+          107,
+          71
+        ]
+      },
+      {
+        "text_zh": "谢谢你",
+        "word_ids": [
+          241,
+          146
+        ]
+      }
+    ],
+    "text": {
+      "title_zh": "你好，老师",
+      "format": "dialogue",
+      "segments": [
+        {
+          "speaker": "A",
+          "zh": "老师好！"
+        },
+        {
+          "speaker": "B",
+          "zh": "你好！"
+        },
+        {
+          "speaker": "A",
+          "zh": "老师，再见！"
+        },
+        {
+          "speaker": "B",
+          "zh": "再见！"
+        }
+      ]
+    },
+    "qa": {
+      "official_word_ids_checked": true,
+      "full_text_reviewed": false,
+      "grammar_reviewed": false,
+      "translations_reviewed": false,
+      "publishable": false
+    }
+  }
+]

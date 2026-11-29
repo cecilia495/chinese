@@ -38,7 +38,7 @@ export function LessonAudio({ src, t, example = false }: { src: string; t: Dinin
 export type RecordingState = "idle" | "requesting" | "recording";
 
 export function LessonRecorder({ t, onRecorded, onRecordingStart, onStateChange, extraAction }: {
-  t: DiningCopy;
+  t: Pick<DiningCopy, "recorderUnavailable" | "recordError" | "recordingPrivacy" | "stop" | "requesting" | "record" | "recording" | "playback">;
   onRecorded?: (recording: Blob) => void;
   onRecordingStart?: () => void;
   onStateChange?: (state: RecordingState) => void;

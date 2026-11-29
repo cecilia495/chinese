@@ -1,0 +1,1426 @@
+{
+  "version": "1.0.0",
+  "official_syllabus": "2025-11 发布 / 2026-07 实施",
+  "families": [
+    {
+      "id": "identity",
+      "title_zh": "个人与成长"
+    },
+    {
+      "id": "relations",
+      "title_zh": "交往与情感"
+    },
+    {
+      "id": "family",
+      "title_zh": "家庭生活"
+    },
+    {
+      "id": "routine",
+      "title_zh": "时间与事务"
+    },
+    {
+      "id": "food",
+      "title_zh": "饮食餐饮"
+    },
+    {
+      "id": "shopping",
+      "title_zh": "购物消费"
+    },
+    {
+      "id": "housing",
+      "title_zh": "居住社区"
+    },
+    {
+      "id": "travel",
+      "title_zh": "交通旅行"
+    },
+    {
+      "id": "health",
+      "title_zh": "医疗健康"
+    },
+    {
+      "id": "education",
+      "title_zh": "学习教育"
+    },
+    {
+      "id": "career",
+      "title_zh": "职业工作"
+    },
+    {
+      "id": "leisure",
+      "title_zh": "休闲体育艺术"
+    },
+    {
+      "id": "nature",
+      "title_zh": "自然环境"
+    },
+    {
+      "id": "culture",
+      "title_zh": "语言文化"
+    },
+    {
+      "id": "history",
+      "title_zh": "历史思想"
+    },
+    {
+      "id": "science",
+      "title_zh": "科学技术"
+    },
+    {
+      "id": "society",
+      "title_zh": "社会公共事务"
+    },
+    {
+      "id": "economy",
+      "title_zh": "经济商业"
+    }
+  ],
+  "levels": [
+    {
+      "level": 1,
+      "official_band": "1",
+      "new_words_per_lesson": [
+        10,
+        18
+      ],
+      "text_chars": [
+        30,
+        60
+      ],
+      "pinyin_default": true,
+      "grammar_policy": "official_band",
+      "advanced_split": null
+    },
+    {
+      "level": 2,
+      "official_band": "2",
+      "new_words_per_lesson": [
+        12,
+        20
+      ],
+      "text_chars": [
+        60,
+        100
+      ],
+      "pinyin_default": true,
+      "grammar_policy": "official_band",
+      "advanced_split": null
+    },
+    {
+      "level": 3,
+      "official_band": "3",
+      "new_words_per_lesson": [
+        15,
+        25
+      ],
+      "text_chars": [
+        100,
+        180
+      ],
+      "pinyin_default": true,
+      "grammar_policy": "official_band",
+      "advanced_split": null
+    },
+    {
+      "level": 4,
+      "official_band": "4",
+      "new_words_per_lesson": [
+        20,
+        35
+      ],
+      "text_chars": [
+        180,
+        300
+      ],
+      "pinyin_default": false,
+      "grammar_policy": "official_band",
+      "advanced_split": null
+    },
+    {
+      "level": 5,
+      "official_band": "5",
+      "new_words_per_lesson": [
+        25,
+        40
+      ],
+      "text_chars": [
+        300,
+        450
+      ],
+      "pinyin_default": false,
+      "grammar_policy": "official_band",
+      "advanced_split": null
+    },
+    {
+      "level": 6,
+      "official_band": "6",
+      "new_words_per_lesson": [
+        30,
+        45
+      ],
+      "text_chars": [
+        450,
+        650
+      ],
+      "pinyin_default": false,
+      "grammar_policy": "official_band",
+      "advanced_split": null
+    },
+    {
+      "level": 7,
+      "official_band": "7-9",
+      "new_words_per_lesson": [
+        30,
+        45
+      ],
+      "text_chars": [
+        500,
+        700
+      ],
+      "pinyin_default": false,
+      "grammar_policy": "official_band",
+      "advanced_split": "pedagogical_only"
+    },
+    {
+      "level": 8,
+      "official_band": "7-9",
+      "new_words_per_lesson": [
+        35,
+        50
+      ],
+      "text_chars": [
+        650,
+        900
+      ],
+      "pinyin_default": false,
+      "grammar_policy": "official_band",
+      "advanced_split": "pedagogical_only"
+    },
+    {
+      "level": 9,
+      "official_band": "7-9",
+      "new_words_per_lesson": [
+        35,
+        55
+      ],
+      "text_chars": [
+        800,
+        1200
+      ],
+      "pinyin_default": false,
+      "grammar_policy": "official_band",
+      "advanced_split": "pedagogical_only"
+    }
+  ],
+  "topics": [
+    {
+      "id": "L1-identity",
+      "level": 1,
+      "family_id": "identity",
+      "title_zh": "个人信息与自我介绍",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L1-relations",
+      "level": 1,
+      "family_id": "relations",
+      "title_zh": "问候与称呼",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L1-family",
+      "level": 1,
+      "family_id": "family",
+      "title_zh": "家庭成员",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L1-routine",
+      "level": 1,
+      "family_id": "routine",
+      "title_zh": "日期时间与作息",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L1-food",
+      "level": 1,
+      "family_id": "food",
+      "title_zh": "食物饮料与就餐",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L1-shopping",
+      "level": 1,
+      "family_id": "shopping",
+      "title_zh": "商品与价格",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L1-housing",
+      "level": 1,
+      "family_id": "housing",
+      "title_zh": "位置与物品",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L1-travel",
+      "level": 1,
+      "family_id": "travel",
+      "title_zh": "日常出行",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L1-health",
+      "level": 1,
+      "family_id": "health",
+      "title_zh": "生病与看病",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L1-education",
+      "level": 1,
+      "family_id": "education",
+      "title_zh": "汉语学习与学校",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L1-career",
+      "level": 1,
+      "family_id": "career",
+      "title_zh": "职业与工作信息",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L1-leisure",
+      "level": 1,
+      "family_id": "leisure",
+      "title_zh": "休闲活动与喜好",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L1-nature",
+      "level": 1,
+      "family_id": "nature",
+      "title_zh": "天气",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L1-culture",
+      "level": 1,
+      "family_id": "culture",
+      "title_zh": "中国饮食与礼貌",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L2-identity",
+      "level": 2,
+      "family_id": "identity",
+      "title_zh": "外貌与生日",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L2-relations",
+      "level": 2,
+      "family_id": "relations",
+      "title_zh": "祝福与感受",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L2-family",
+      "level": 2,
+      "family_id": "family",
+      "title_zh": "家庭活动与家务",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L2-routine",
+      "level": 2,
+      "family_id": "routine",
+      "title_zh": "日程与生活习惯",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L2-food",
+      "level": 2,
+      "family_id": "food",
+      "title_zh": "饮食习惯与餐厅",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L2-shopping",
+      "level": 2,
+      "family_id": "shopping",
+      "title_zh": "服装与商品比较",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L2-housing",
+      "level": 2,
+      "family_id": "housing",
+      "title_zh": "新家与居住环境",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L2-travel",
+      "level": 2,
+      "family_id": "travel",
+      "title_zh": "问路与乘车",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L2-health",
+      "level": 2,
+      "family_id": "health",
+      "title_zh": "就医与探病",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L2-education",
+      "level": 2,
+      "family_id": "education",
+      "title_zh": "课堂与学习经历",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L2-career",
+      "level": 2,
+      "family_id": "career",
+      "title_zh": "工作情况与感受",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L2-leisure",
+      "level": 2,
+      "family_id": "leisure",
+      "title_zh": "运动与娱乐安排",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L2-nature",
+      "level": 2,
+      "family_id": "nature",
+      "title_zh": "天气与季节",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L2-culture",
+      "level": 2,
+      "family_id": "culture",
+      "title_zh": "中国过年与称谓",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L3-identity",
+      "level": 3,
+      "family_id": "identity",
+      "title_zh": "人物特点与经历",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L3-relations",
+      "level": 3,
+      "family_id": "relations",
+      "title_zh": "情绪与交往",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L3-family",
+      "level": 3,
+      "family_id": "family",
+      "title_zh": "家庭关系与事务",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L3-routine",
+      "level": 3,
+      "family_id": "routine",
+      "title_zh": "日常事务与求助",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L3-food",
+      "level": 3,
+      "family_id": "food",
+      "title_zh": "用餐经历",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L3-shopping",
+      "level": 3,
+      "family_id": "shopping",
+      "title_zh": "购物经历",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L3-housing",
+      "level": 3,
+      "family_id": "housing",
+      "title_zh": "社区生活",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L3-travel",
+      "level": 3,
+      "family_id": "travel",
+      "title_zh": "出行经历与安全",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L3-health",
+      "level": 3,
+      "family_id": "health",
+      "title_zh": "健康习惯",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L3-education",
+      "level": 3,
+      "family_id": "education",
+      "title_zh": "考试与学习方法",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L3-career",
+      "level": 3,
+      "family_id": "career",
+      "title_zh": "工作经历与同事",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L3-leisure",
+      "level": 3,
+      "family_id": "leisure",
+      "title_zh": "体育比赛与活动体验",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L3-nature",
+      "level": 3,
+      "family_id": "nature",
+      "title_zh": "自然与动物",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L3-culture",
+      "level": 3,
+      "family_id": "culture",
+      "title_zh": "传统节日与习俗",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L3-society",
+      "level": 3,
+      "family_id": "society",
+      "title_zh": "城市生活与变化",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L4-identity",
+      "level": 4,
+      "family_id": "identity",
+      "title_zh": "性格与成长",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L4-relations",
+      "level": 4,
+      "family_id": "relations",
+      "title_zh": "人际沟通",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L4-family",
+      "level": 4,
+      "family_id": "family",
+      "title_zh": "家庭关系与成长",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L4-routine",
+      "level": 4,
+      "family_id": "routine",
+      "title_zh": "业务办理与困难求助",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L4-food",
+      "level": 4,
+      "family_id": "food",
+      "title_zh": "烹饪与餐饮体验",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L4-shopping",
+      "level": 4,
+      "family_id": "shopping",
+      "title_zh": "网购与商家活动",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L4-housing",
+      "level": 4,
+      "family_id": "housing",
+      "title_zh": "住房租赁与社区",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L4-travel",
+      "level": 4,
+      "family_id": "travel",
+      "title_zh": "出行体验与交通",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L4-health",
+      "level": 4,
+      "family_id": "health",
+      "title_zh": "健康生活",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L4-education",
+      "level": 4,
+      "family_id": "education",
+      "title_zh": "学习心得与学校教育",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L4-career",
+      "level": 4,
+      "family_id": "career",
+      "title_zh": "求职与职场交往",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L4-leisure",
+      "level": 4,
+      "family_id": "leisure",
+      "title_zh": "体育与文艺活动",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L4-nature",
+      "level": 4,
+      "family_id": "nature",
+      "title_zh": "自然景观与环境保护",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L4-culture",
+      "level": 4,
+      "family_id": "culture",
+      "title_zh": "传统文化与中外交流",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L4-history",
+      "level": 4,
+      "family_id": "history",
+      "title_zh": "历史人物与名胜",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L4-science",
+      "level": 4,
+      "family_id": "science",
+      "title_zh": "科技与日常生活",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L4-society",
+      "level": 4,
+      "family_id": "society",
+      "title_zh": "网络与社会生活",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L4-economy",
+      "level": 4,
+      "family_id": "economy",
+      "title_zh": "商业活动与购物方式",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L5-identity",
+      "level": 5,
+      "family_id": "identity",
+      "title_zh": "人生选择",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L5-relations",
+      "level": 5,
+      "family_id": "relations",
+      "title_zh": "沟通与心理压力",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L5-family",
+      "level": 5,
+      "family_id": "family",
+      "title_zh": "代际关系与家庭问题",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L5-routine",
+      "level": 5,
+      "family_id": "routine",
+      "title_zh": "时间管理与事务处理",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L5-food",
+      "level": 5,
+      "family_id": "food",
+      "title_zh": "饮食观念与餐饮",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L5-shopping",
+      "level": 5,
+      "family_id": "shopping",
+      "title_zh": "消费习惯",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L5-housing",
+      "level": 5,
+      "family_id": "housing",
+      "title_zh": "城市乡村与社区管理",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L5-travel",
+      "level": 5,
+      "family_id": "travel",
+      "title_zh": "交通运输与旅行",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L5-health",
+      "level": 5,
+      "family_id": "health",
+      "title_zh": "心理健康与医疗",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L5-education",
+      "level": 5,
+      "family_id": "education",
+      "title_zh": "教育方式与人才培养",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L5-career",
+      "level": 5,
+      "family_id": "career",
+      "title_zh": "团队合作与管理",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L5-leisure",
+      "level": 5,
+      "family_id": "leisure",
+      "title_zh": "体育精神与文艺作品",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L5-nature",
+      "level": 5,
+      "family_id": "nature",
+      "title_zh": "自然资源与生态平衡",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L5-culture",
+      "level": 5,
+      "family_id": "culture",
+      "title_zh": "成语民俗与文化交流",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L5-history",
+      "level": 5,
+      "family_id": "history",
+      "title_zh": "历史与传统艺术",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L5-science",
+      "level": 5,
+      "family_id": "science",
+      "title_zh": "科学知识与创新",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L5-society",
+      "level": 5,
+      "family_id": "society",
+      "title_zh": "社会发展与民生",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L5-economy",
+      "level": 5,
+      "family_id": "economy",
+      "title_zh": "商业贸易与企业经营",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L6-identity",
+      "level": 6,
+      "family_id": "identity",
+      "title_zh": "个人价值与社会观念",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L6-relations",
+      "level": 6,
+      "family_id": "relations",
+      "title_zh": "社会责任与人际关系",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L6-family",
+      "level": 6,
+      "family_id": "family",
+      "title_zh": "家庭责任与社会支持",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L6-routine",
+      "level": 6,
+      "family_id": "routine",
+      "title_zh": "复杂事务与解决方案",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L6-food",
+      "level": 6,
+      "family_id": "food",
+      "title_zh": "食品安全",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L6-shopping",
+      "level": 6,
+      "family_id": "shopping",
+      "title_zh": "理性消费与风险",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L6-housing",
+      "level": 6,
+      "family_id": "housing",
+      "title_zh": "社区服务与居民生活",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L6-travel",
+      "level": 6,
+      "family_id": "travel",
+      "title_zh": "出行攻略与交通问题",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L6-health",
+      "level": 6,
+      "family_id": "health",
+      "title_zh": "健康管理",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L6-education",
+      "level": 6,
+      "family_id": "education",
+      "title_zh": "教育理念与热点",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L6-career",
+      "level": 6,
+      "family_id": "career",
+      "title_zh": "职场定位与企业发展",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L6-leisure",
+      "level": 6,
+      "family_id": "leisure",
+      "title_zh": "文学艺术与体育文化",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L6-nature",
+      "level": 6,
+      "family_id": "nature",
+      "title_zh": "自然灾害与能源",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L6-culture",
+      "level": 6,
+      "family_id": "culture",
+      "title_zh": "古诗词方言与国际交流",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L6-history",
+      "level": 6,
+      "family_id": "history",
+      "title_zh": "历史朝代与传统思想",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L6-science",
+      "level": 6,
+      "family_id": "science",
+      "title_zh": "信息技术与科学研究",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L6-society",
+      "level": 6,
+      "family_id": "society",
+      "title_zh": "公益与社会热点",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L6-economy",
+      "level": 6,
+      "family_id": "economy",
+      "title_zh": "经济发展与投资理财",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L7-identity",
+      "level": 7,
+      "family_id": "identity",
+      "title_zh": "自我认知与生涯发展",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L7-relations",
+      "level": 7,
+      "family_id": "relations",
+      "title_zh": "交往礼仪",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L7-family",
+      "level": 7,
+      "family_id": "family",
+      "title_zh": "人口流动与老龄化",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L7-routine",
+      "level": 7,
+      "family_id": "routine",
+      "title_zh": "公共事务办理",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L7-food",
+      "level": 7,
+      "family_id": "food",
+      "title_zh": "地域饮食与餐桌文化",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L7-shopping",
+      "level": 7,
+      "family_id": "shopping",
+      "title_zh": "服饰审美与消费",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L7-housing",
+      "level": 7,
+      "family_id": "housing",
+      "title_zh": "建筑功能与社区文化",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L7-travel",
+      "level": 7,
+      "family_id": "travel",
+      "title_zh": "交通运输系统",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L7-health",
+      "level": 7,
+      "family_id": "health",
+      "title_zh": "疾病诊疗与公共卫生",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L7-education",
+      "level": 7,
+      "family_id": "education",
+      "title_zh": "高等教育与学业发展",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L7-career",
+      "level": 7,
+      "family_id": "career",
+      "title_zh": "职业发展与专业学习",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L7-leisure",
+      "level": 7,
+      "family_id": "leisure",
+      "title_zh": "文学形式与艺术鉴赏",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L7-nature",
+      "level": 7,
+      "family_id": "nature",
+      "title_zh": "宇宙地球与水土资源",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L7-culture",
+      "level": 7,
+      "family_id": "culture",
+      "title_zh": "传统礼俗与文化遗产",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L7-history",
+      "level": 7,
+      "family_id": "history",
+      "title_zh": "中国历史与儒道思想",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L7-science",
+      "level": 7,
+      "family_id": "science",
+      "title_zh": "计算机航天生物与材料",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L7-society",
+      "level": 7,
+      "family_id": "society",
+      "title_zh": "媒介法制与公共服务",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L7-economy",
+      "level": 7,
+      "family_id": "economy",
+      "title_zh": "宏观经济与产业生产",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L8-identity",
+      "level": 8,
+      "family_id": "identity",
+      "title_zh": "个体发展与社会环境",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L8-relations",
+      "level": 8,
+      "family_id": "relations",
+      "title_zh": "人际伦理与跨文化交际",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L8-family",
+      "level": 8,
+      "family_id": "family",
+      "title_zh": "人口结构与家庭变化",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L8-routine",
+      "level": 8,
+      "family_id": "routine",
+      "title_zh": "组织流程与效率",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L8-food",
+      "level": 8,
+      "family_id": "food",
+      "title_zh": "餐饮产业与消费文化",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L8-shopping",
+      "level": 8,
+      "family_id": "shopping",
+      "title_zh": "消费文化与市场变化",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L8-housing",
+      "level": 8,
+      "family_id": "housing",
+      "title_zh": "城市空间与规划",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L8-travel",
+      "level": 8,
+      "family_id": "travel",
+      "title_zh": "城市交通治理",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L8-health",
+      "level": 8,
+      "family_id": "health",
+      "title_zh": "医学创新与伦理",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L8-education",
+      "level": 8,
+      "family_id": "education",
+      "title_zh": "教育公平与质量",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L8-career",
+      "level": 8,
+      "family_id": "career",
+      "title_zh": "职业转型与劳动力市场",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L8-leisure",
+      "level": 8,
+      "family_id": "leisure",
+      "title_zh": "艺术与社会变迁",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L8-nature",
+      "level": 8,
+      "family_id": "nature",
+      "title_zh": "气候变化与生态保护",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L8-culture",
+      "level": 8,
+      "family_id": "culture",
+      "title_zh": "文化遗产保护与传播",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L8-history",
+      "level": 8,
+      "family_id": "history",
+      "title_zh": "历史事件与哲学影响",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L8-science",
+      "level": 8,
+      "family_id": "science",
+      "title_zh": "人工智能与能源技术",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L8-society",
+      "level": 8,
+      "family_id": "society",
+      "title_zh": "信息治理与社会保障",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L8-economy",
+      "level": 8,
+      "family_id": "economy",
+      "title_zh": "国际贸易金融与风险",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L9-identity",
+      "level": 9,
+      "family_id": "identity",
+      "title_zh": "个体价值与社会伦理",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L9-relations",
+      "level": 9,
+      "family_id": "relations",
+      "title_zh": "文化认同与交往伦理",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L9-family",
+      "level": 9,
+      "family_id": "family",
+      "title_zh": "人口转型与社会政策",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L9-routine",
+      "level": 9,
+      "family_id": "routine",
+      "title_zh": "制度设计与公共效率",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L9-food",
+      "level": 9,
+      "family_id": "food",
+      "title_zh": "饮食文化传承与食品治理",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L9-shopping",
+      "level": 9,
+      "family_id": "shopping",
+      "title_zh": "消费结构与社会发展",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L9-housing",
+      "level": 9,
+      "family_id": "housing",
+      "title_zh": "城市化与空间重构",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L9-travel",
+      "level": 9,
+      "family_id": "travel",
+      "title_zh": "综合交通与区域发展",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L9-health",
+      "level": 9,
+      "family_id": "health",
+      "title_zh": "公共卫生体系与资源配置",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L9-education",
+      "level": 9,
+      "family_id": "education",
+      "title_zh": "教育体制与人才发展",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L9-career",
+      "level": 9,
+      "family_id": "career",
+      "title_zh": "技术变革与就业结构",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L9-leisure",
+      "level": 9,
+      "family_id": "leisure",
+      "title_zh": "文化意象与审美批评",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L9-nature",
+      "level": 9,
+      "family_id": "nature",
+      "title_zh": "全球环境治理与生态文明",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L9-culture",
+      "level": 9,
+      "family_id": "culture",
+      "title_zh": "文化传承创新与跨文化理解",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L9-history",
+      "level": 9,
+      "family_id": "history",
+      "title_zh": "历史叙事与现代价值",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L9-science",
+      "level": 9,
+      "family_id": "science",
+      "title_zh": "科技创新与技术伦理",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L9-society",
+      "level": 9,
+      "family_id": "society",
+      "title_zh": "公共治理与资源配置",
+      "status": "planned",
+      "lessons": []
+    },
+    {
+      "id": "L9-economy",
+      "level": 9,
+      "family_id": "economy",
+      "title_zh": "全球经济与产业转型",
+      "status": "planned",
+      "lessons": []
+    }
+  ],
+  "note": "教学规划，非官方话题逐项映射；须按官方三级话题补充覆盖映射。每话题可拆多个课时，不限制单元总数。"
+}

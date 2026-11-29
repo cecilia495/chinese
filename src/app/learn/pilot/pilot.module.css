@@ -1,0 +1,11 @@
+.lesson { max-width: 48rem; margin-inline: auto; }
+.lesson section { margin-block: 1rem; }
+.options { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem 1rem; }
+.options label { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .45rem; }
+.options select { min-height: 44px; }
+.items { display: grid; padding: 0; margin-block: .6rem; list-style: none; }
+.items li { border-block-end: 1px solid #e5ded1; padding-block: .65rem; overflow-wrap: anywhere; }
+.items li:last-child { border: 0; }
+.items p { margin-block: .25rem; }
+.items p[dir="ltr"] { text-align: match-parent; }
+.status { min-height: 1.5em; margin-block: .65rem; }
