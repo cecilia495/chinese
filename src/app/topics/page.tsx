@@ -19,7 +19,7 @@ export default function TopicsPage() {
     <Link className="back" href="/">{t("back")}</Link>
     <h1>{t("topics")}</h1>
     {isAdvancedExperience(experience) && <p role="status">{t("advancedNote")}</p>}
-    {pilotOrigin && /^https:\/\/[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?(?:\.ngrok-free\.app|\.ngrok-free\.dev|\.ngrok\.app|\.ngrok\.dev)\/?$/i.test(pilotOrigin) &&
+    {pilotOrigin && /^https:\/\/[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.onrender\.com\/?$/i.test(pilotOrigin) &&
       <p><a className="lesson-secondary" href={new URL("/topics", pilotOrigin).href}>{t("restaurantPilot")}</a></p>}
     <div className="topic-results">
       {categories.map((category) => category === "restaurantScenes" ? <details key={category} className="panel">
