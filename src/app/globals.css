@@ -305,24 +305,6 @@ blockquote { margin: 1rem 0 0; padding: .7rem 1rem; border-inline-start: 3px sol
 .home-entry .intro .lesson-options {
   justify-content: center;
 }
-.home-entry-image {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 26rem;
-  object-fit: cover;
-  border-radius: 1rem;
-}
-.home-setup {
-  margin-block-start: 1rem;
-}
-.home-setup summary {
-  cursor: pointer;
-}
-.home-setup form {
-  margin-block-start: 1rem;
-}
-
 .home-entry .home-availability {
   margin-block-end: 1rem;
   font-size: .9rem;

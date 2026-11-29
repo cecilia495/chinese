@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
 import { saveGuestPreferences, useGuestPreferences } from "@/lib/guest-preferences";
 import { interfaceText, type InterfaceLabel } from "@/lib/interface-text";
 import { isSupportLanguage, supportLanguages } from "@/lib/support-languages";
@@ -40,9 +39,6 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
               <option key={code} value={code} lang={code} dir={code === "ar" ? "rtl" : "ltr"}>{name}</option>)}
           </select>
           <Link className="pill" href="/settings/">{t("settings")}</Link>
-          <Link className="pill" href="/learn/" aria-label={t("choose")}>
-            <bdi dir="ltr">HSK 1–3</bdi><ChevronDown size={14} aria-hidden="true" />
-          </Link>
         </nav>
       </div>
     </header>
