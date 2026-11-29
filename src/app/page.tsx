@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mic } from "lucide-react";
+import { BookOpen, ChartNoAxesColumnIncreasing, ChevronRight, MessageCircle } from "lucide-react";
 import { getViewer } from "@/lib/preferences";
 
 const copy = {
@@ -30,12 +30,12 @@ export default async function Home() {
       <div className="intro">
         <h1>{t.headline}</h1>
         <p>{t.intro}</p>
-        <Link className="button" href={needsSetup || !guestSetupComplete ? "/settings?entry=learning" : "/learn/topics"}>
-          <Mic size={20} aria-hidden="true" />{t.speak}
-        </Link>
-        <nav className="lesson-actions" aria-label={t.nav}>
-          <Link className="lesson-secondary" href="/talk">{t.topics}</Link>
-          <Link className="lesson-secondary" href="/progress">{t.progress}</Link>
+        <nav className="student-home-links" aria-label={t.nav}>
+          <Link href={needsSetup || !guestSetupComplete ? "/settings?entry=learning" : "/learn/topics"}>
+            <BookOpen size={23} aria-hidden="true" /><strong>{t.speak}</strong><ChevronRight size={17} aria-hidden="true" />
+          </Link>
+          <Link href="/talk"><MessageCircle size={23} aria-hidden="true" /><strong>{t.topics}</strong><ChevronRight size={17} aria-hidden="true" /></Link>
+          <Link href="/progress"><ChartNoAxesColumnIncreasing size={23} aria-hidden="true" /><strong>{t.progress}</strong><ChevronRight size={17} aria-hidden="true" /></Link>
         </nav>
       </div>
     </section>

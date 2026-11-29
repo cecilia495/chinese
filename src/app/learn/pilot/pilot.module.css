@@ -18,3 +18,13 @@
 .status { display: flex; gap: .5rem; align-items: center; }
 @media (max-width: 340px) { .wordGrid { grid-template-columns: 1fr; } }
 .hiddenLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wordGrid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); align-items: start; }
+.wordGrid .wordCard { min-width: 0; padding: 0; border-color: #ded5f0; background: #f6f0ff; border-radius: .9rem; }
+.wordGrid .revealed { background: #fff; border-color: #9c69d9; }
+.cardToggle { display: flex; align-items: center; justify-content: center; gap: .55rem; width: 100%; min-height: 76px; border: 0; background: transparent; color: inherit; font: inherit; font-size: 1.5rem; font-weight: 650; cursor: pointer; }
+.cardToggle:focus-visible { outline-offset: -3px; }
+.cardBody { display: grid; gap: .45rem; padding: .8rem; animation: reveal-card .22s ease-out; }
+.cardBody button { max-width: 100%; text-align: start; }
+@keyframes reveal-card { from { opacity: 0; transform: perspective(450px) rotateY(-18deg); } to { opacity: 1; transform: perspective(450px) rotateY(0); } }
+@media (prefers-reduced-motion: reduce) { .cardBody { animation: none; } }
+@media (min-width: 600px) { .wordGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

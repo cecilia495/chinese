@@ -376,7 +376,7 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
             <p lang="zh-Hans">{turn.reply}</p>
             {!compact && <>
               {turn.feedback && <p><strong>{t.feedback}</strong> {turn.feedback}</p>}
-              {locale === "en" && <details><summary>{t.translation}</summary><p>{turn.translation}</p></details>}
+              {turn.translation && <details><summary>{t.translation}</summary><p dir="auto">{turn.translation}</p></details>}
               <details><summary>{t.hint}</summary><p lang="zh-Hans">{turn.hint}</p></details>
               {playButtons(session, turn.position)}
             </>}
@@ -407,7 +407,7 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
           {playButtons(session, currentPosition)}
           {lastTurn?.hint && <p><strong>{t.hint}</strong> <span lang="zh-Hans">{lastTurn.hint}</span></p>}
           {lastTurn?.feedback && <p><strong>{t.feedback}</strong> {lastTurn.feedback}</p>}
-          {locale === "en" && lastTurn?.translation && <p><strong>{t.translation}</strong> {lastTurn.translation}</p>}
+          {lastTurn?.translation && <p><strong>{t.translation}</strong> <bdi>{lastTurn.translation}</bdi></p>}
         </details>
         <details><summary>{t.history}</summary>{history}</details>
       </> : history}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { dictionaries } from "@/lib/i18n";
+import { supportLanguages, supportLanguageNames } from "@/lib/support-language";
 import { levels } from "@/lib/learner";
 import { feedbackModes, speechRates, voiceChoices } from "@/lib/practice";
 import { practiceCopy } from "@/lib/practice-i18n";
@@ -14,7 +15,7 @@ type PageProps = {
 };
 
 export default async function SettingsPage({ searchParams }: PageProps) {
-  const { preferences: { locale, level }, user, needsSetup, practice } = await getViewer();
+  const { preferences: { locale, level }, user, needsSetup, practice, supportLanguage } = await getViewer();
   const t = dictionaries[locale];
 
   const title = needsSetup ? t.setupTitle : t.settings;
@@ -37,6 +38,10 @@ export default async function SettingsPage({ searchParams }: PageProps) {
           </select>
           <ChevronDown size={17} aria-hidden="true" />
         </div>
+        <label htmlFor="support-language">{locale === "zh" ? "母语 / 辅助语言" : "Support language"}</label>
+        <select id="support-language" name="support-language" defaultValue={supportLanguage ?? locale}>
+          {supportLanguages.map((language) => <option key={language} value={language} lang={language}>{supportLanguageNames[language]}</option>)}
+        </select>
         <label htmlFor="level">{t.level}</label>
         <div className="select-wrap">
           <select id="level" name="level" defaultValue={level}>

@@ -2,6 +2,8 @@ import Link from "next/link";
 import { getViewer } from "@/lib/preferences";
 import config from "../../../../content/hsk3-config/curriculum.json";
 
+const demonstrations: Record<string, string> = { "L1-food": "/learn/hsk1", "L2-food": "/learn/hsk2", "L3-food": "/learn/hsk3" };
+
 export default async function TopicDirectory({ searchParams }: { searchParams: Promise<{ level?: string }> }) {
   const { level } = await searchParams;
   const viewer = await getViewer();
@@ -20,7 +22,7 @@ export default async function TopicDirectory({ searchParams }: { searchParams: P
         {config.topics.filter((topic) => topic.level === selected).map((topic) => (
           <li key={topic.id}>
             <strong>{topic.title_zh}</strong>{" "}
-            {topic.id === "L2-food" ? <Link href="/learn/hsk2">打开示范课</Link> : <small>课程待编排或审校</small>}
+            {demonstrations[topic.id] ? <Link href={demonstrations[topic.id]}>打开示范课</Link> : <small>课程待编排或审校</small>}
           </li>
         ))}
       </ul>

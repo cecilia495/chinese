@@ -4,6 +4,7 @@ import { BookOpen, ChartNoAxesColumnIncreasing, Globe2, Settings, UserRound } fr
 import { publicCatalogCopy } from "@/lib/curriculum/public-catalog-copy";
 import { dictionaries } from "@/lib/i18n";
 import { getViewer } from "@/lib/preferences";
+import { StudentNavigation } from "./components/student-navigation";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -44,6 +45,7 @@ export default async function Layout({ children }: Readonly<{ children: React.Re
           </nav>
           {accountsEnabled && !needsSetup && <Link href="/account"><UserRound size={18} aria-hidden="true" />{user ? t.account.title : t.account.signIn}</Link>}
         </footer>
+        <StudentNavigation locale={locale} />
       </body>
     </html>
   );

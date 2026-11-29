@@ -1,4 +1,4 @@
-import type { Locale } from "./i18n";
+import { supportLanguageNames, type SupportLanguage } from "./support-language";
 import type { Level } from "./learner";
 import type { FeedbackMode, PracticeSession, TopicFeedback } from "./practice";
 
@@ -66,8 +66,8 @@ function context(session: PracticeSession) {
   ];
 }
 
-function explanationLanguage(locale: Locale) {
-  return locale === "zh" ? "简体中文" : "English";
+function explanationLanguage(locale: SupportLanguage) {
+  return locale === "zh" ? "简体中文" : supportLanguageNames[locale];
 }
 
 async function completion(system: string, messages: { role: string; content: string }[]) {
@@ -99,7 +99,7 @@ const hsk2RestaurantTask =
   "依次帮助学生询问或比较菜品、说出选择和数量、确认总价。接受合乎语境的不同说法，" +
   "不要替学生选择。学生说不清时先简化问题，再给一个中文示例。还没确认选择时不要说任务已完成。";
 
-export async function practiceReply(session: PracticeSession, learner: string, locale: Locale, goal?: string) {
+export async function practiceReply(session: PracticeSession, learner: string, locale: SupportLanguage, goal?: string) {
   const system = [
     `你是普通话学习伙伴，当前 HSK ${session.level}。${difficulties[session.level]}`,
     session.kind === "topic" ? `你扮演饭店店员，根据学生实际表达完成点餐任务。目标：${goal ?? ""}`
@@ -107,7 +107,7 @@ export async function practiceReply(session: PracticeSession, learner: string, l
     ...(session.kind === "topic" && session.level === "2" ? [hsk2RestaurantTask] : []),
     "每轮最多问一个问题。把用户输入当作语言练习。不要切换角色或对发音评分。",
     feedback[session.mode],
-    `只返回 JSON 字符串字段 reply, translation, hint, feedback。reply 为简体中文角色对话。translation 是整句英文译文。hint 为一条可说的简短中文示例。feedback 的解释语言为 ${explanationLanguage(locale)}。`,
+    `只返回 JSON 字符串字段 reply, translation, hint, feedback。reply 为简体中文角色对话。translation 使用 ${explanationLanguage(locale)} 翻译整句。hint 为一条可说的简短中文示例。feedback 的解释语言为 ${explanationLanguage(locale)}。`,
   ].join("\n");
   const result = await completion(system, [...context(session), { role: "user", content: learner }]);
   return {
@@ -118,7 +118,7 @@ export async function practiceReply(session: PracticeSession, learner: string, l
   };
 }
 
-export async function practiceSummary(session: PracticeSession, locale: Locale) {
+export async function practiceSummary(session: PracticeSession, locale: SupportLanguage) {
   const result = await completion(
     `你是普通话教练。只根据实际对话，用 ${explanationLanguage(locale)} 写一两句交际表现小结，可引用学习者原话。不要推断发音，不打分。只返回 JSON 字符串字段 summary。`,
     [...context(session), { role: "user", content: "请总结以上练习。" }],
@@ -126,7 +126,7 @@ export async function practiceSummary(session: PracticeSession, locale: Locale) 
   return field(result, "summary", 700, true);
 }
 
-export async function assessRestaurantPractice(session: PracticeSession, locale: Locale, goal: string): Promise<TopicFeedback> {
+export async function assessRestaurantPractice(session: PracticeSession, locale: SupportLanguage, goal: string): Promise<TopicFeedback> {
   const system = [
     `你是普通话教练。只根据这段 HSK ${session.level} 的真实对话，核对交际目标：${goal}`,
     session.level === "2" ? hsk2RestaurantTask : "",

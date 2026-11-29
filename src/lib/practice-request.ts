@@ -14,9 +14,9 @@ export async function authorizePractice(request: Request) {
     return { error: practiceFailure(403) } as const;
   }
 
-  const { user, needsSetup, preferences } = await getViewer();
+  const { user, needsSetup, preferences, supportLanguage } = await getViewer();
   if (!user || needsSetup) return { error: practiceFailure(401) } as const;
-  return { database, user, preferences } as const;
+  return { database, user, preferences, supportLanguage } as const;
 }
 
 export function boundedPracticeBody(request: Request, limit: number) {

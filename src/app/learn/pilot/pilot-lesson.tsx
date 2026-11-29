@@ -1,34 +1,51 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MessageCircle, Mic, Settings, Square, Volume2 } from "lucide-react";
+import { MessageCircle, Mic, Pause, Play, Settings, Square, Volume2 } from "lucide-react";
+import { saveSupportLanguage } from "../../actions";
 import { LessonRecorder } from "../lesson-audio";
 import { copy, languages, lines as hsk1Lines, phrases as hsk1Phrases, words as hsk1Words, type Language, type Localized } from "./content";
 import { hsk2 } from "./hsk2";
+import { hsk3 } from "./hsk3";
 import { Hsk2Conversation } from "./hsk2-conversation";
+import { WordCard } from "./word-card";
 import styles from "./pilot.module.css";
 
 const languageNames = ["中文", "English", "Français", "Русский", "العربية", "Español"];
 
+type LessonView = {
+  title: Localized;
+  grammar: Localized;
+  dialogue: string;
+  words: readonly { serial: number; text: string; pinyin: string; audio?: string; example: number; meaning: Localized; review?: boolean }[];
+  phrases: readonly { text: string; pinyin: string; audio?: string; example: number; translation: Localized }[];
+  lines: readonly { text: string; pinyin: string; audio: string; translation: Localized }[];
+};
+
 const hsk1 = { title: copy.title, grammar: copy.grammar, dialogue: "1/dialogue", lines: hsk1Lines,
   phrases: hsk1Phrases, words: hsk1Words.map((word) => ({ ...word, review: false })) };
 
-export function PilotLesson({ level = 1 }: { level?: 1 | 2 }) {
-  const lesson = level === 2 ? hsk2 : hsk1;
+export function PilotLesson({ level = 1, supportLanguage, saveToAccount = false, startConversation = false }: {
+  level?: 1 | 2 | 3; supportLanguage?: Language | null; saveToAccount?: boolean; startConversation?: boolean;
+}) {
+  const lesson: LessonView = level === 3 ? hsk3 : level === 2 ? hsk2 : hsk1;
   const { lines, phrases, words } = lesson;
   const [tab, setTab] = useState<"words" | "phrases" | "text">("words");
   const [shadowing, setShadowing] = useState(false);
-  const [speaking, setSpeaking] = useState(false);
+  const [speaking, setSpeaking] = useState(startConversation);
   const [target, setTarget] = useState<string>();
   const [recording, setRecording] = useState<Blob>();
   const [recognized, setRecognized] = useState("");
   const [recognizing, setRecognizing] = useState(false);
   const [recognitionError, setRecognitionError] = useState(false);
   const recognitionRequest = useRef<AbortController | null>(null);
-  const [language, setLanguage] = useState<Language>("zh");
+  const [language, setLanguage] = useState<Language>(supportLanguage ?? "zh");
+  const [savingLanguage, setSavingLanguage] = useState(false);
+  const [languageError, setLanguageError] = useState(false);
   const [showPinyin, setShowPinyin] = useState(true);
   const [showTranslation, setShowTranslation] = useState(true);
-  const [status, setStatus] = useState<"idle" | "loading" | "playing" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "loading" | "playing" | "paused" | "error">("idle");
+  const [speed, setSpeed] = useState(1);
   const player = useRef<HTMLAudioElement>(null);
   const request = useRef(0);
   const objectUrl = useRef<string | null>(null);
@@ -39,7 +56,7 @@ export function PilotLesson({ level = 1 }: { level?: 1 | 2 }) {
       try {
         const saved = localStorage.getItem("hsk-pilot-language");
         const preferred = languages.find((option) => option === saved);
-        if (preferred) setLanguage(preferred);
+        if (!saveToAccount && preferred) setLanguage(preferred);
       } catch {
         // The lesson still works with storage disabled.
       }
@@ -49,7 +66,7 @@ export function PilotLesson({ level = 1 }: { level?: 1 | 2 }) {
       recognitionRequest.current?.abort();
       if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
     };
-  }, []);
+  }, [saveToAccount]);
 
   function releaseAudio() {
     player.current?.pause();
@@ -77,6 +94,7 @@ export function PilotLesson({ level = 1 }: { level?: 1 | 2 }) {
         objectUrl.current = URL.createObjectURL(sound);
         audio.src = objectUrl.current;
       }
+      audio.playbackRate = speed;
       await audio.play();
       if (version === request.current && !audio.paused) setStatus("playing");
     } catch {
@@ -88,6 +106,17 @@ export function PilotLesson({ level = 1 }: { level?: 1 | 2 }) {
     request.current += 1;
     releaseAudio();
     setStatus("idle");
+  }
+
+  async function resumePlayback() {
+    try {
+      if (!player.current) return;
+      player.current.playbackRate = speed;
+      await player.current.play();
+      setStatus("playing");
+    } catch {
+      setStatus("error");
+    }
   }
 
   function resetRecognition() {
@@ -142,11 +171,24 @@ export function PilotLesson({ level = 1 }: { level?: 1 | 2 }) {
         <summary><Settings size={18} aria-hidden="true" /><span className={styles.hiddenLabel}>{t(copy.language)}</span></summary>
         <div className={styles.options}>
         <label>{t(copy.language)}
-          <select value={language} onChange={(event) => {
+          <select value={language} disabled={savingLanguage} onChange={async (event) => {
             const option = languages.find((value) => value === event.target.value);
             if (!option) return;
+            setLanguageError(false);
+            if (saveToAccount) {
+              setSavingLanguage(true);
+              try {
+                if (!await saveSupportLanguage(option)) throw new Error();
+              } catch {
+                setLanguageError(true);
+                return;
+              } finally {
+                setSavingLanguage(false);
+              }
+            } else {
+              try { localStorage.setItem("hsk-pilot-language", option); } catch { /* Optional. */ }
+            }
             setLanguage(option);
-            try { localStorage.setItem("hsk-pilot-language", option); } catch { /* Optional. */ }
           }}>
             {languages.map((value, index) => <option key={value} value={value} lang={value}>{languageNames[index]}</option>)}
           </select>
@@ -154,6 +196,7 @@ export function PilotLesson({ level = 1 }: { level?: 1 | 2 }) {
         <label><input type="checkbox" checked={showPinyin} onChange={(event) => setShowPinyin(event.target.checked)} />{t(copy.pinyin)}</label>
         <label><input type="checkbox" checked={showTranslation} onChange={(event) => setShowTranslation(event.target.checked)} />{t(copy.translation)}</label>
         </div>
+        {languageError && <p role="alert">{t(copy.languageError)}</p>}
       </details>
       <nav className={styles.tabs} aria-label={t(copy.title)}>
         {(["words", "phrases", "text"] as const).map((key) => <button type="button" key={key}
@@ -162,20 +205,31 @@ export function PilotLesson({ level = 1 }: { level?: 1 | 2 }) {
       <audio ref={player} onEnded={() => setStatus("idle")} onError={() => setStatus("error")} />
       <div className={styles.status}>
         <span role="status">{status !== "idle" && t(copy[status])}</span>
-        {(status === "loading" || status === "playing") && <button type="button" className="lesson-secondary" onClick={stopPlayback} aria-label={t(copy.pause)}><Square size={14} aria-hidden="true" /></button>}
+        {status === "playing" && <button type="button" className="lesson-secondary" aria-label={t(copy.hold)}
+          onClick={() => { player.current?.pause(); setStatus("paused"); }}><Pause size={14} aria-hidden="true" /></button>}
+        {status === "paused" && <button type="button" className="lesson-secondary" aria-label={t(copy.resumeAudio)}
+          onClick={() => void resumePlayback()}><Play size={14} aria-hidden="true" /></button>}
+        {(status === "loading" || status === "playing" || status === "paused") && <button type="button" className="lesson-secondary" onClick={stopPlayback} aria-label={t(copy.pause)}><Square size={14} aria-hidden="true" /></button>}
       </div>
 
       {tab === "words" && <section className="panel">
         <h2>{t(copy.words)}</h2>
         <ul className={`${styles.items} ${styles.wordGrid}`}>
           {words.map((word) => (
-            <li key={word.serial}>
-              {"audio" in word && word.audio ? playback(word.audio, word.text, true) : <strong lang="zh-Hans" dir="ltr">{word.text}</strong>}
-              {"review" in word && word.review && <small>{t(copy.review)}</small>}
+            <WordCard key={word.serial} word={word.text} flip={t(copy.flipBack)}>
+              {word.audio ? playback(word.audio, word.text, true) : <small>{t(copy.wordAudioPending)}</small>}
+              {word.review && <small>{t(copy.review)}</small>}
               {showPinyin && <p lang="zh-Latn" dir="ltr">{word.pinyin}</p>}
               {showTranslation && <p>{t(word.meaning)}</p>}
-              {playback(lines[word.example].audio, t(copy.example))}
-            </li>
+              {phrases.filter((phrase) => phrase.text.includes(word.text)).map((phrase) => (
+                <div key={phrase.text}>{phrase.audio ? playback(phrase.audio, phrase.text, true) : <strong lang="zh-Hans" dir="ltr">{phrase.text}</strong>}
+                  {showTranslation && language !== "zh" && <p>{t(phrase.translation)}</p>}
+                </div>
+              ))}
+              <small>{t(copy.example)}</small>
+              {playback(lines[word.example].audio, lines[word.example].text, true)}
+              {showTranslation && language !== "zh" && <p>{t(lines[word.example].translation)}</p>}
+            </WordCard>
           ))}
         </ul>
       </section>}
@@ -185,17 +239,30 @@ export function PilotLesson({ level = 1 }: { level?: 1 | 2 }) {
         <ul className={styles.items}>
           {phrases.map((phrase) => (
             <li key={phrase.text}>
-              {playback(phrase.audio, phrase.text, true)}
+              {phrase.audio ? playback(phrase.audio, phrase.text, true) : <strong lang="zh-Hans" dir="ltr">{phrase.text}</strong>}
               {showPinyin && <p lang="zh-Latn" dir="ltr">{phrase.pinyin}</p>}
               {showTranslation && <p>{t(phrase.translation)}</p>}
-              {playback(lines[phrase.example].audio, t(copy.example))}
+              {playback(lines[phrase.example].audio, lines[phrase.example].text, true)}
+              {showPinyin && <p lang="zh-Latn" dir="ltr">{lines[phrase.example].pinyin}</p>}
+              {showTranslation && language !== "zh" && <p>{t(lines[phrase.example].translation)}</p>}
             </li>
           ))}
         </ul>
       </section>}
       {tab === "text" && <section className="panel">
         <h2>{t(copy.text)}</h2>
-        {playback(lesson.dialogue, t(copy.play))}
+        <div className={styles.options}>
+          {playback(lesson.dialogue, t(copy.play))}
+          <label>{t(copy.speed)}
+            <select value={speed} onChange={(event) => {
+              const value = Number(event.target.value);
+              setSpeed(value);
+              if (player.current) player.current.playbackRate = value;
+            }}>
+              <option value={0.75}>0.75×</option><option value={1}>1×</option><option value={1.25}>1.25×</option>
+            </select>
+          </label>
+        </div>
         <ul className={styles.items}>
           {lines.slice(0, 4).map((line) => (
             <li key={line.text}>

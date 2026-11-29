@@ -8,7 +8,7 @@ import { getLearningProgress } from "@/lib/learning-store";
 import { getViewer } from "@/lib/preferences";
 
 export default async function ProgressPage() {
-  const { user, accountsEnabled, needsSetup, preferences: { locale } } = await getViewer();
+  const { user, accountsEnabled, needsSetup, preferences: { locale, level } } = await getViewer();
   if (needsSetup) redirect("/settings");
   const t = dictionaries[locale];
   const learning = learningCopy[locale];
@@ -36,6 +36,7 @@ export default async function ProgressPage() {
       <h1>{t.progress}</h1>
       {progress && stats ? (
         <div className="panel">
+          <p className="status">{t.level} · HSK {level}</p>
           <h2>{learning.topics}</h2>
           {progress.levels.length
             ? <ul>{progress.levels.map((level) => <li key={level}>HSK {level} · {getDiningLesson(level)?.title[locale]}</li>)}</ul>
@@ -45,6 +46,10 @@ export default async function ProgressPage() {
           </dl>
           <h2>{learning.recent}</h2>
           <p>{progress.feedback ?? learning.noFeedback}</p>
+          <div className="lesson-actions">
+            <Link className="lesson-secondary" href="/vocabulary">{t.vocabulary}</Link>
+            <Link className="lesson-secondary" href="/learn/topics">{t.modes.learn.title}</Link>
+          </div>
         </div>
       ) : <div className="panel">{accountsEnabled ? <Link href="/account" className="button">{learning.signIn}</Link>
         : <p>{learning.unavailable}</p>}</div>}

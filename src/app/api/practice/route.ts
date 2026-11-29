@@ -13,6 +13,7 @@ export async function POST(request: Request) {
     const access = await authorizePractice(request);
     if (access.error) return access.error;
     const { database, user, preferences } = access;
+    const feedbackLanguage = access.supportLanguage ?? preferences.locale;
     const input = await readPracticeJson(request);
     if (!input) return fail(400);
 
@@ -61,7 +62,7 @@ export async function POST(request: Request) {
 
       let reply;
       try {
-        reply = await practiceReply(session, learner.trim(), preferences.locale, getDiningLesson(session.level)?.goal.zh);
+        reply = await practiceReply(session, learner.trim(), feedbackLanguage, getDiningLesson(session.level)?.goal.zh);
       } catch {
         return fail(502);
       }
@@ -80,10 +81,10 @@ export async function POST(request: Request) {
         try {
           const lesson = session.kind === "topic" ? getDiningLesson(session.level) : undefined;
           if (lesson) {
-            topicFeedback = await assessRestaurantPractice(session, preferences.locale, lesson.goal.zh);
+            topicFeedback = await assessRestaurantPractice(session, feedbackLanguage, lesson.goal.zh);
             summary = topicFeedback.strength || topicFeedback.improvements[0] || null;
           } else {
-            summary = await practiceSummary(session, preferences.locale);
+            summary = await practiceSummary(session, feedbackLanguage);
           }
         } catch {
           return fail(502);
