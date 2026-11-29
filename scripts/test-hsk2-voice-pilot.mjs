@@ -27,7 +27,12 @@ try {
   await page.getByText("Ask for the total and confirm your order.",{exact:true}).waitFor();
   await page.getByRole("button",{name:"Start conversation",exact:true}).click();
   const message = page.locator("#practice-message");
+  await page.getByRole("button", { name: "Type a reply", exact: true }).waitFor();
+  assert.equal(await message.count(), 0);
+  await page.getByRole("button", { name: "Type a reply", exact: true }).click();
   await message.waitFor();
+  await page.getByRole("button", { name: "Hide text input", exact: true }).click();
+  assert.equal(await message.count(), 0);
 
   let injectedFailure = false;
   await page.route("**/api/practice/speech", async route => {
@@ -48,11 +53,12 @@ try {
   await page.getByText("Review the transcript before sending.",{exact:true}).waitFor();
   assert.match(await message.inputValue(),/鱼.*米饭/);
   await page.getByRole("button",{name:"Send",exact:true}).click();
-  await page.getByText("好的，你还想要什么？",{exact:true}).waitFor();
+  await page.locator(".practice-current").getByText("好的，你还想要什么？",{exact:true}).waitFor();
   await message.fill("我要两份，一共多少钱？");
   await page.getByRole("button",{name:"Send",exact:true}).click();
   await page.waitForFunction(()=>document.querySelectorAll(".practice-transcript > li").length===3);
-  await page.getByRole("button",{name:"Play reply",exact:true}).last().click();
+  await page.getByText("Help", { exact: true }).click();
+  await page.getByRole("button",{name:"Play reply",exact:true}).click();
   await page.waitForFunction(()=>document.querySelector(".practice-panel > audio")?.currentTime > .1);
   await page.getByRole("button",{name:"End practice",exact:true}).click();
   await page.getByText("You placed a clear order.",{exact:true}).waitFor();

@@ -32,6 +32,7 @@ async function requestPractice(input: object) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
+    signal: AbortSignal.timeout(30_000),
   });
   if (!response.ok) throw new PracticeError(response.status);
   return (await response.json() as { session: PracticeSession }).session;
@@ -63,6 +64,7 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
   const [mic, setMic] = useState<RecordingState>("idle");
   const [error, setError] = useState("");
   const [draft, setDraft] = useState("");
+  const [showText, setShowText] = useState(!voice.asr);
   const [recording, setRecording] = useState<Blob>();
   const [researchStatus, setResearchStatus] = useState<"saved" | "failed" | "off">("off");
   const [revisionReply, setRevisionReply] = useState(false);
@@ -80,7 +82,8 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
   const audioUrl = useRef<string | undefined>(undefined);
   const active = useRef(false);
   const operation = useRef(false);
-  const canAutoplay = kind === "call";
+  const compact = kind === "topic";
+  const canAutoplay = kind !== "chat";
 
   useEffect(() => {
     let cancelled = false;
@@ -231,13 +234,14 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
       const form = new FormData();
       form.set("id", session.id);
       form.set("audio", recording);
-      const response = await fetch("/api/practice/speech", { method: "POST", body: form });
+      const response = await fetch("/api/practice/speech", { method: "POST", body: form, signal: AbortSignal.timeout(30_000) });
       if (!response.ok) throw new PracticeError(response.status);
       const { text, transcriptionId, research } = await response.json() as {
         text: string; transcriptionId: string; research: "saved" | "failed" | "off";
       };
       if (active.current) {
         setDraft(text);
+        setShowText(true);
         setTranscriptionId(transcriptionId);
         setResearchStatus(research);
         setRecording(undefined);
@@ -281,7 +285,7 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
         {showPartner && <PartnerPresence locale={locale} activity={activity} />}
         {topic}
         <p>{t.disclosure} <Link href="/research" className="back">{researchCopyForLocale.consent}</Link></p>
-        {canAutoplay && <p>{t.callDescription}</p>}
+        {kind === "call" && <p>{t.callDescription}</p>}
         {!voice.asr && !voice.tts && <p className="status">{t.noVoice}</p>}
         {error && <p className="form-error" role="alert">{error}</p>}
         {resumeId && !error && <p className="form-error" role="alert">{t.error}</p>}
@@ -325,24 +329,13 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
     );
   }
 
-  return (
-    <section className={`panel practice-panel${showPartner ? " practice-with-partner" : ""}`}>
-      {showPartner && <PartnerPresence locale={locale} activity={activity}
-        pause={playback !== "idle" ? () => player.current?.pause() : undefined} />}
-      <div className="practice-session-options">
-        <p className="status">HSK {session.level}</p>
-        <label className="practice-mode">
-          {t.feedbackMode}
-          <select value={session.mode} disabled={unavailable} onChange={(event) => run("mode", { mode: event.target.value })}>
-            {feedbackModes.map((mode) => <option key={mode} value={mode}>{t.modes[mode]}</option>)}
-          </select>
-        </label>
-      </div>
-      <ol className="practice-transcript" aria-live="polite" ref={transcript}>
+  const lastTurn = session.turns.at(-1);
+  const currentPosition = lastTurn?.position ?? 0;
+  const history = <ol className="practice-transcript" aria-live={compact ? undefined : "polite"} ref={transcript}>
         <li>
           <strong>{role}</strong>
           <p lang="zh-Hans">{session.opening}</p>
-          {playButtons(session, 0)}
+          {!compact && playButtons(session, 0)}
         </li>
         {session.turns.map((turn) => (
           <li key={turn.position}>
@@ -350,13 +343,43 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
             <p lang="zh-Hans">{turn.learner}</p>
             <strong>{role}</strong>
             <p lang="zh-Hans">{turn.reply}</p>
-            {turn.feedback && <p><strong>{t.feedback}</strong> {turn.feedback}</p>}
-            {locale === "en" && <details><summary>{t.translation}</summary><p>{turn.translation}</p></details>}
-            <details><summary>{t.hint}</summary><p lang="zh-Hans">{turn.hint}</p></details>
-            {playButtons(session, turn.position)}
+            {!compact && <>
+              {turn.feedback && <p><strong>{t.feedback}</strong> {turn.feedback}</p>}
+              {locale === "en" && <details><summary>{t.translation}</summary><p>{turn.translation}</p></details>}
+              <details><summary>{t.hint}</summary><p lang="zh-Hans">{turn.hint}</p></details>
+              {playButtons(session, turn.position)}
+            </>}
           </li>
         ))}
-      </ol>
+      </ol>;
+
+  return (
+    <section className={`panel practice-panel${showPartner ? " practice-with-partner" : ""}`}>
+      {showPartner && <PartnerPresence locale={locale} activity={activity}
+        pause={playback !== "idle" ? () => player.current?.pause() : undefined} />}
+      <div className="practice-session-options">
+        <p className="status">{compact ? `${t.topic} · ` : ""}HSK {session.level}</p>
+        {!compact && <label className="practice-mode">
+          {t.feedbackMode}
+          <select value={session.mode} disabled={unavailable} onChange={(event) => run("mode", { mode: event.target.value })}>
+            {feedbackModes.map((mode) => <option key={mode} value={mode}>{t.modes[mode]}</option>)}
+          </select>
+        </label>}
+      </div>
+      {compact ? <>
+        <div className="practice-current" aria-live="polite">
+          <strong>{role}</strong>
+          <p lang="zh-Hans">{lastTurn?.reply ?? session.opening}</p>
+        </div>
+        <details>
+          <summary>{t.help}</summary>
+          {playButtons(session, currentPosition)}
+          {lastTurn?.hint && <p><strong>{t.hint}</strong> <span lang="zh-Hans">{lastTurn.hint}</span></p>}
+          {lastTurn?.feedback && <p><strong>{t.feedback}</strong> {lastTurn.feedback}</p>}
+          {locale === "en" && lastTurn?.translation && <p><strong>{t.translation}</strong> {lastTurn.translation}</p>}
+        </details>
+        <details><summary>{t.history}</summary>{history}</details>
+      </> : history}
       {audio}
 
       {voice.asr && !turnLimit ? (
@@ -372,7 +395,9 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
       {transcriptionId && <p role="status">{t.transcriptReady}</p>}
       {researchStatus !== "off" && <p role="status">{researchCopyForLocale[researchStatus]}</p>}
       {!showPartner && recognizing && <p role="status">{t.listening}</p>}
-      {turnLimit ? <p>{t.max}</p> : (
+      {compact && voice.asr && !turnLimit && <button type="button" className="lesson-secondary"
+        aria-expanded={showText} onClick={() => setShowText(!showText)}>{showText ? t.hideTyping : t.typeInstead}</button>}
+      {turnLimit ? <p>{t.max}</p> : (!compact || !voice.asr || showText) && (
         <form method="post" className="preferences lesson-reply" onSubmit={submit}>
           <label htmlFor="practice-message">{t.message}</label>
           <textarea id="practice-message" lang="zh-Hans" value={draft} onChange={(event) => {

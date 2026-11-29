@@ -241,3 +241,15 @@ blockquote { margin: 1rem 0 0; padding: .7rem 1rem; border-inline-start: 3px sol
   .practice-with-partner .practice-transcript { margin-block: .65rem .35rem; padding-inline-end: .2rem; }
   .practice-with-partner > audio { margin-block: .25rem .55rem; }
 }
+
+.practice-current p {
+  margin-block: .4rem 0;
+  font-size: clamp(1.2rem, 4vw, 1.6rem);
+  line-height: 1.5;
+}
+.practice-panel > details {
+  margin-block: .45rem;
+}
+.practice-panel > details > summary {
+  cursor: pointer;
+}

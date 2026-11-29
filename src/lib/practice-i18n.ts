@@ -1,5 +1,9 @@
 const en = {
   topic: "Restaurant",
+  help: "Help",
+  history: "Conversation history",
+  typeInstead: "Type a reply",
+  hideTyping: "Hide text input",
   taskHsk2: ["Ask about or compare two dishes.", "Say what you want and how many portions.", "Ask for the total and confirm your order."],
   recognitionFailed: "Your recording could not be transcribed. Retry with the same recording or type your reply.",
   playbackFailed: "The reply audio could not play. Retry playback or read the reply.",
@@ -50,6 +54,10 @@ const en = {
 
 const zh: typeof en = {
   topic: "饭店点餐",
+  help: "帮助",
+  history: "对话记录",
+  typeInstead: "用文字回复",
+  hideTyping: "收起文字输入",
   taskHsk2: ["询问菜品，或比较两道菜。", "说出你选的菜和需要的份数。", "询问总价，确认订单。"],
   recognitionFailed: "没能转写录音。可以重试这段录音，或输入文字回复。",
   playbackFailed: "回复语音无法播放。可以重播，或阅读文字回复。",
