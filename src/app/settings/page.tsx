@@ -10,7 +10,7 @@ import { getViewer } from "@/lib/preferences";
 import { savePreferences } from "../actions";
 
 type PageProps = {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; entry?: string }>;
 };
 
 export default async function SettingsPage({ searchParams }: PageProps) {
@@ -18,7 +18,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
   const t = dictionaries[locale];
 
   const title = needsSetup ? t.setupTitle : t.settings;
-  const { error } = await searchParams;
+  const { error, entry } = await searchParams;
   const p = practiceCopy[locale];
   const voices = availableVoices();
   const voiceOptions = voiceChoices.filter((voice) => voice === "default" || voices[voice]);
@@ -28,6 +28,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
       {!needsSetup && <Link className="back" href="/">{t.back}</Link>}
       <h1>{title}</h1>
       <form className="panel preferences" action={savePreferences}>
+        {entry === "speaking" && <input type="hidden" name="entry" value="speaking" />}
         <label htmlFor="locale">{t.language}</label>
         <div className="select-wrap">
           <select id="locale" name="locale" defaultValue={locale}>

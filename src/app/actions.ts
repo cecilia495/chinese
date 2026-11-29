@@ -44,5 +44,5 @@ export async function savePreferences(form: FormData) {
     redirect("/settings?error=save");
   }
 
-  redirect("/");
+  redirect(form.get("entry") === "speaking" ? "/topics#restaurant-practice" : "/");
 }

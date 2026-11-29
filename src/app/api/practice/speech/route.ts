@@ -68,7 +68,9 @@ export async function POST(request: Request) {
     if (!await consumeQuota(database, user.id, "tts")) return fail(429);
 
     try {
-      return new Response(await synthesizeMandarin(speech, session.voice), {
+      const voice = session.kind === "topic" && (!session.voice || session.voice === "default")
+        ? "male" : session.voice;
+      return new Response(await synthesizeMandarin(speech, voice), {
         headers: { "Content-Type": "audio/mpeg", "Cache-Control": "no-store" },
       });
     } catch {

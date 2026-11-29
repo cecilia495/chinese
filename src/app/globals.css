@@ -257,3 +257,7 @@ blockquote { margin: 1rem 0 0; padding: .7rem 1rem; border-inline-start: 3px sol
 .practice-panel > details > summary {
   cursor: pointer;
 }
+
+.home-entry { max-width: 58rem; margin-inline: auto; padding-block-end: 3rem; }
+.home-entry .intro > .button { margin-block: 1.25rem .8rem; }
+.home-entry .lesson-actions { justify-content: center; }

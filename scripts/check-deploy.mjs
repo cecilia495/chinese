@@ -50,12 +50,13 @@ if (["PRACTICE_ASR_MODEL", "PRACTICE_TTS_MODEL", "PRACTICE_TTS_VOICE", "PRACTICE
   .some((name) => env[name]) && (!env.PRACTICE_CHAT_MODEL || !env.PRACTICE_API_KEY || !env.PRACTICE_API_BASE)) {
   errors.push("Conversation requires PRACTICE_API_BASE, PRACTICE_API_KEY and PRACTICE_CHAT_MODEL.");
 }
+requireAll(["PRACTICE_SPEECH_API_BASE", "PRACTICE_SPEECH_API_KEY"]);
 requireAll(["PRACTICE_TTS_MODEL", "PRACTICE_TTS_VOICE"]);
 requireAll(["RESEARCH_S3_BUCKET", "RESEARCH_S3_REGION"]);
 if (!env.BETTER_AUTH_SECRET && (env.DINING_MODEL_URL || env.PRACTICE_API_BASE || env.RESEARCH_S3_BUCKET)) {
   errors.push("Learner model, conversation and research features require enabled accounts.");
 }
-for (const name of ["DINING_MODEL_URL", "PRACTICE_API_BASE", "RESEARCH_S3_ENDPOINT"]) {
+for (const name of ["DINING_MODEL_URL", "PRACTICE_API_BASE", "PRACTICE_SPEECH_API_BASE", "RESEARCH_S3_ENDPOINT"]) {
   url(name, production ? ["https:"] : ["http:", "https:"]);
 }
 if (env.AUTH_DISABLE_SIGNUP && !["true", "false"].includes(env.AUTH_DISABLE_SIGNUP)) {

@@ -21,16 +21,21 @@ const feedback: Record<FeedbackMode, string> = {
 
 export function practiceServices() {
   const configured = Boolean(process.env.PRACTICE_API_BASE && process.env.PRACTICE_API_KEY);
+  const speechConfigured = process.env.PRACTICE_SPEECH_API_BASE || process.env.PRACTICE_SPEECH_API_KEY
+    ? Boolean(process.env.PRACTICE_SPEECH_API_BASE && process.env.PRACTICE_SPEECH_API_KEY)
+    : configured;
   return {
     model: configured && Boolean(process.env.PRACTICE_CHAT_MODEL),
-    asr: configured && Boolean(process.env.PRACTICE_ASR_MODEL),
-    tts: configured && Boolean(process.env.PRACTICE_TTS_MODEL && process.env.PRACTICE_TTS_VOICE),
+    asr: speechConfigured && Boolean(process.env.PRACTICE_ASR_MODEL),
+    tts: speechConfigured && Boolean(process.env.PRACTICE_TTS_MODEL && process.env.PRACTICE_TTS_VOICE),
   };
 }
 
 async function provider(path: string, body: FormData | object, timeout: number) {
-  const base = process.env.PRACTICE_API_BASE;
-  const key = process.env.PRACTICE_API_KEY;
+  const separateSpeech = path.startsWith("audio/") &&
+    Boolean(process.env.PRACTICE_SPEECH_API_BASE || process.env.PRACTICE_SPEECH_API_KEY);
+  const base = separateSpeech ? process.env.PRACTICE_SPEECH_API_BASE : process.env.PRACTICE_API_BASE;
+  const key = separateSpeech ? process.env.PRACTICE_SPEECH_API_KEY : process.env.PRACTICE_API_KEY;
   if (!base || !key) throw new Error("Provider missing");
   const headers = new Headers({ Authorization: `Bearer ${key}` });
   if (!(body instanceof FormData)) headers.set("Content-Type", "application/json");

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpen, ChartNoAxesColumnIncreasing, ChevronDown, Globe2, Settings, UserRound } from "lucide-react";
+import { BookOpen, ChartNoAxesColumnIncreasing, Globe2, Settings, UserRound } from "lucide-react";
 import { publicCatalogCopy } from "@/lib/curriculum/public-catalog-copy";
 import { dictionaries } from "@/lib/i18n";
 import { getViewer } from "@/lib/preferences";
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const { preferences: { locale, level }, user, accountsEnabled, needsSetup } = await getViewer();
+  const { preferences: { locale }, user, accountsEnabled, needsSetup } = await getViewer();
   const t = dictionaries[locale];
 
   return (
@@ -26,9 +26,6 @@ export default async function Layout({ children }: Readonly<{ children: React.Re
               <span className="brand-text"><strong lang="zh-Hans">中文伴</strong><span>{t.footer}</span></span>
             </Link>
             <nav className="header-controls" aria-label={t.settings}>
-              <Link className="pill" href="/settings#level" aria-label={`${t.level}: HSK ${level}`}>
-                HSK {level}<ChevronDown size={14} aria-hidden="true" />
-              </Link>
               <Link className="language-link" href="/settings#locale" aria-label={t.language}>
                 <Globe2 size={18} aria-hidden="true" /><span>{locale === "en" ? "English" : "中文"}</span>
               </Link>

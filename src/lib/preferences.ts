@@ -12,7 +12,7 @@ export const getViewer = cache(async () => {
   const locale = jar.get("zhb_locale")?.value;
   const level = jar.get("zhb_hsk")?.value;
   const guest: LearnerPreferences = {
-    locale: isLocale(locale) ? locale : "en",
+    locale: isLocale(locale) ? locale : "zh",
     level: isLevel(level) ? level : "2",
   };
 
@@ -20,7 +20,7 @@ export const getViewer = cache(async () => {
   const database = getDatabase();
   const session = auth && database ? await auth.api.getSession({ headers: await headers() }) : null;
   if (!session || !database) {
-    return { preferences: guest, user: null, needsSetup: false, accountsEnabled: Boolean(auth), practice: null };
+    return { preferences: guest, user: null, needsSetup: false, accountsEnabled: Boolean(auth), practice: null, guestSetupComplete: isLocale(locale) && isLevel(level) };
   }
 
   const { rows } = await database.query<LearnerPreferences & PracticePreferences>(
@@ -34,5 +34,6 @@ export const getViewer = cache(async () => {
     user: session.user,
     needsSetup: rows.length === 0,
     accountsEnabled: true,
+    guestSetupComplete: true,
   };
 });

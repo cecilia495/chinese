@@ -20,3 +20,9 @@
 使用隔离预览账号，选 HSK 2，在 `/topics` 进行实际录音、转写、两轮回答、普通话播放、结束反馈与复练。核对反馈引用学生的实际表达。验收需要可访问的预览部署和真实供应商。暂时创建试用账号后，可配置 `AUTH_DISABLE_SIGNUP=true` 并重新部署；已有账号仍可登录。Vercel 现有部署保护可用于限制此期间的访问。
 
 现有录音请求上限为 4 MiB（另留 multipart 开销），保留严格同源验证。试用不启用研究录音桶。教师端大批量录音 ZIP 受 Vercel Functions 响应大小限制，需要单独验收后再开放相关研究流程。
+
+## V4 课程音频与实时语音
+
+餐厅课程的 17 个固定音频恢复为已选的云扬店员和晓晓顾客。实时逻辑通过服务端语音接口处理，浏览器用于录音或播放返回的 MP3。文字回复在服务未配置时仍可用。音色质量需在试用部署用真实服务验收。
+
+若豆包对话端点只提供聊天，可另外在 Vercel 中成对设置 `PRACTICE_SPEECH_API_BASE`、`PRACTICE_SPEECH_API_KEY`。同一语音网关需支持现有 OpenAI 兼容转写和合成请求。按供应商实际能力配置 `PRACTICE_ASR_MODEL`、`PRACTICE_TTS_MODEL`、`PRACTICE_TTS_VOICE`，并将已试听通过的两个音色设为 `PRACTICE_TTS_MALE_VOICE` 和 `PRACTICE_TTS_FEMALE_VOICE`。餐厅 AI 店员默认采用男声配置，学生仍可在设置选择已配置的音色。
