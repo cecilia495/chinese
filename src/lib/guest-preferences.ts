@@ -1,14 +1,16 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { isExperienceLevel, type ExperienceLevel } from "./experience-level";
 import { isSupportLanguage, type SupportLanguage } from "./support-languages";
 
 const key = "zhongwenban:guest-preferences";
-const defaults = { support: "zh", interfaceLanguage: "zh", onboardingComplete: false, pinyin: true, translation: false, level: "1" } as const;
+const defaults = { support: "zh", interfaceLanguage: "zh", onboardingComplete: false, experience: "beginner", pinyin: true, translation: false, level: "1" } as const;
 type Preferences = {
   support: SupportLanguage;
   interfaceLanguage: SupportLanguage;
   onboardingComplete: boolean;
+  experience: ExperienceLevel;
   pinyin: boolean;
   translation: boolean;
   level: "1" | "2" | "3";
@@ -41,6 +43,7 @@ export function useGuestPreferences(): Preferences {
       interfaceLanguage: isSupportLanguage(value?.interfaceLanguage) ? value.interfaceLanguage : "zh",
       support: isSupportLanguage(value?.support) ? value.support : "zh",
       onboardingComplete: value?.onboardingComplete ?? snapshot !== initial,
+      experience: isExperienceLevel(value?.experience) ? value.experience : snapshot === initial ? "beginner" : "hsk1-3",
       pinyin: value?.pinyin !== false,
       translation: value?.translation === true,
       level: value?.level === "2" || value?.level === "3" ? value.level : "1",

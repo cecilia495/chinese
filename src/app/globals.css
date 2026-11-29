@@ -322,3 +322,15 @@ blockquote { margin: 1rem 0 0; padding: .7rem 1rem; border-inline-start: 3px sol
 .home-setup form {
   margin-block-start: 1rem;
 }
+
+.home-entry .home-availability {
+  margin-block-end: 1rem;
+  font-size: .9rem;
+}
+.start-page {
+  max-width: 34rem;
+}
+.topic-results details > summary {
+  cursor: pointer;
+  font-weight: 650;
+}

@@ -2,38 +2,51 @@
 
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
-import { useGuestPreferences } from "@/lib/guest-preferences";
 import { useInterface } from "@/app/components/site-frame";
-import { diningTranslation } from "@/lib/dining-translations";
+import { useActivitySummary } from "@/lib/activity-progress";
+import { courseSnapshot, recentCourse, subscribe, type CourseState } from "@/lib/dining-course-state";
 import { getDiningLesson } from "@/lib/dining";
-import { courseSnapshot, subscribe } from "@/lib/dining-course-state";
+import { diningTranslation } from "@/lib/dining-translations";
+import { useGuestPreferences } from "@/lib/guest-preferences";
+import { speakingActivities } from "@/lib/speaking-activities";
 
 const levels = ["1", "2", "3"] as const;
-
 function snapshot() {
-  return levels.map((level) => courseSnapshot(`dining:v1:guest:${level}`)).join("\n");
+  return JSON.stringify({ recent: recentCourse(), records: levels.map((level) => courseSnapshot(`dining:v1:guest:${level}`)) });
 }
 
 export function GuestLearning() {
   const { language, t } = useInterface();
-  const { level: currentLevel } = useGuestPreferences();
-  const value = useSyncExternalStore(subscribe, snapshot, () => "");
-  const records = value ? value.split("\n").map((entry) => JSON.parse(entry) as {
-    completed: number[]; finishedAttempts?: number;
-  }) : [];
+  const { level } = useGuestPreferences();
+  const { recent, checked } = useActivitySummary();
+  const value = useSyncExternalStore(subscribe, snapshot, () => '{"recent":"","records":[]}');
+  const session = JSON.parse(value) as { recent: string; records: string[] };
+  const latestCourse = levels.find((candidate) => candidate === session.recent);
+  const recentActivity = speakingActivities.find((activity) => activity.id === recent);
+  const preferred = speakingActivities.find((activity) => String(activity.level) === level);
+  const suggestion = preferred && !checked.includes(preferred.id) ? preferred
+    : speakingActivities.find((activity) => !checked.includes(activity.id)) ?? preferred;
+  const recentLesson = latestCourse ? getDiningLesson(latestCourse) : undefined;
+  const attempts = session.records.reduce((total, raw) => {
+    try {
+      const state: CourseState = JSON.parse(raw);
+      return total + (state.finishedAttempts ?? (state.completed.includes(3) ? 1 : 0));
+    } catch {
+      return total;
+    }
+  }, 0);
+
   return <article className="panel">
-    <p>{t("level")} · <bdi dir="ltr">HSK {currentLevel}</bdi></p>
-    <p>{t("sessionNote")}</p>
-    <ul>{levels.map((level, index) => {
-      const lesson = getDiningLesson(level);
-      const record = records[index];
-      const finished = record?.finishedAttempts ?? (record?.completed.includes(3) ? 1 : 0);
-      return <li key={level}>
-        <Link href={`/learn/${level}/`}><bdi dir="ltr">HSK {level}</bdi> · {lesson && (language === "zh" ? lesson.title.zh : diningTranslation(lesson.title.en, language))}</Link>
-        <p>{t("steps")} <bdi dir="ltr">{record?.completed.length ?? 0}/4</bdi> · {t("attempts")} {finished}</p>
-        <p>{t(finished ? "taskDone" : "taskPending")}</p>
-        <p>{t("review")} · <bdi lang="zh-Hans" dir="ltr">{lesson?.repeat.map((phrase) => phrase.text).join("　")}</bdi></p>
-      </li>;
-    })}</ul>
+    <h2>{t("progressRecent")}</h2>
+    {recentActivity ? <p><Link href={recentActivity.path}>{t(recentActivity.title)}</Link></p>
+      : recentLesson ? <p><Link href={`/learn/${recentLesson.level}/`}>
+        {language === "zh" ? recentLesson.title.zh : diningTranslation(recentLesson.title.en, language)}
+      </Link></p> : <p>{t("progressEmpty")}</p>}
+    <p>{t("progressCourseAttempts")} · {attempts}</p>
+    <p>{t("progressChecked")} · {checked.length} / {speakingActivities.length}</p>
+    <p className="status">{t("sessionNote")}</p>
+    <h2>{t("progressPractice")}</h2>
+    {suggestion && <Link className="button" href={suggestion.path}>{t(suggestion.title)}</Link>}
+    <p className="status">{t("progressFeedback")}</p>
   </article>;
 }

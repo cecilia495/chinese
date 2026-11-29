@@ -4,7 +4,7 @@ import { useInterface } from "@/app/components/site-frame";
 import { topicLabel } from "@/lib/topic-locales";
 import Image from "next/image";
 import { useState } from "react";
-import { LevelPicker } from "../learn/level-picker";
+import { LevelPicker } from "../../learn/level-picker";
 import { publicPath } from "@/lib/public-path";
 import { topicDomains } from "@/lib/topic-catalog";
 

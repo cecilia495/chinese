@@ -23,11 +23,13 @@ try {
 
     await page.goto(base + "/");
     assert.equal(await page.locator("main a.button").count(), 1);
-    await openHub();
-    assert.equal(await page.locator("article").count(), 3);
+    await page.getByRole("link", { name: "选择话题", exact: true }).click();
+    await page.waitForURL("**/topics/");
+    await page.getByText("餐厅与购物", { exact: true }).click();
+    await page.getByRole("link", { name: "开始活动" }).first().click();
+    await page.waitForURL("**/learn/food-drink/");
 
     const titles = ["想吃什么、想喝什么", "数量与价格练习", "说明原因与换饮料"];
-    await activity(titles[0]).getByRole("link", { name: "开始活动" }).click();
     await button("播放普通话").click();
     await page.waitForFunction(() => document.querySelector("audio")?.currentTime > .1);
     await button("我想喝茶。").click();
@@ -60,6 +62,8 @@ try {
     await page.getByRole("heading", { name: "أنشطة التحدّث", exact: true }).waitFor();
     await page.waitForFunction(() => document.documentElement.dir === "rtl");
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.goto(base + "/my-learning/");
+    await page.getByText("أنشطة تحدّث تم التحقّق منها · 3 / 3", { exact: true }).waitFor();
     assert.deepEqual(errors, []);
     console.log(`${width}px: homepage, three activities, audio, progress across refresh, and Arabic RTL passed`);
     await page.close();

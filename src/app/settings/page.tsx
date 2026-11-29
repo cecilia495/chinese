@@ -4,6 +4,8 @@ import { useInterface } from "@/app/components/site-frame";
 
 import Link from "next/link";
 import { saveGuestPreferences, useGuestPreferences } from "@/lib/guest-preferences";
+import { ExperienceOptions } from "@/app/components/experience-options";
+import { isExperienceLevel } from "@/lib/experience-level";
 import { SupportLanguagePicker } from "@/app/components/support-language-picker";
 
 export default function SettingsPage() {
@@ -14,6 +16,12 @@ export default function SettingsPage() {
     <h1>{t("settings")}</h1>
     <div className="panel topic-filters">
       <SupportLanguagePicker />
+      <label>{t("onboardingLevel")}
+        <select value={preferences.experience} onChange={(event) => {
+          const experience = event.target.value;
+          if (isExperienceLevel(experience)) saveGuestPreferences({ ...preferences, experience });
+        }}><ExperienceOptions /></select>
+      </label>
       <label>{t("level")}
         <select value={preferences.level} onChange={(event) => {
           const level = event.target.value;
