@@ -5,3 +5,13 @@ export function siteOrigin() {
     return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
   }
 }
+
+export function previewBranchOrigin() {
+  if (!process.env.BETTER_AUTH_URL && process.env.VERCEL_ENV === "preview" && process.env.VERCEL_BRANCH_URL) {
+    return `https://${process.env.VERCEL_BRANCH_URL}`;
+  }
+}
+
+export function allowedSiteOrigin(origin: string | null) {
+  return origin !== null && [siteOrigin(), previewBranchOrigin()].includes(origin);
+}

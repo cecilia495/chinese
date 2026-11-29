@@ -10,6 +10,7 @@ import type { Level } from "@/lib/learner";
 import { feedbackModes, maxAudioBytes, maxLearnerText, maxPracticeTurns, type PracticeKind, type PracticeSession } from "@/lib/practice";
 import { researchCopy } from "@/lib/research-i18n";
 import { practiceCopy } from "@/lib/practice-i18n";
+import { browserRecognition, type BrowserRecognition } from "./browser-speech";
 import { PartnerPresence, type PartnerActivity } from "./partner-presence";
 
 type Props = {
@@ -81,6 +82,11 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
   const audioRequest = useRef<AbortController | null>(null);
   const audioUrl = useRef<string | undefined>(undefined);
   const active = useRef(false);
+  const [browserVoice, setBrowserVoice] = useState({ asr: false, tts: false });
+  const recognition = useRef<BrowserRecognition | null>(null);
+  const utterance = useRef<SpeechSynthesisUtterance | null>(null);
+  const hasRecognition = voice.asr || browserVoice.asr;
+  const hasPlayback = voice.tts || browserVoice.tts;
   const operation = useRef(false);
   const compact = kind === "topic";
   const canAutoplay = kind !== "chat";
@@ -88,6 +94,12 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
   useEffect(() => {
     let cancelled = false;
     active.current = true;
+    queueMicrotask(() => {
+      if (!cancelled) setBrowserVoice({
+        asr: Boolean(browserRecognition()),
+        tts: Boolean(window.speechSynthesis && window.SpeechSynthesisUtterance),
+      });
+    });
     async function restore() {
       let id: string | null = null;
       try {
@@ -110,6 +122,10 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
     return () => {
       cancelled = true;
       active.current = false;
+      recognition.current?.abort();
+      recognition.current = null;
+      if (utterance.current) window.speechSynthesis.cancel();
+      utterance.current = null;
       audioRequest.current?.abort();
       if (audioUrl.current) URL.revokeObjectURL(audioUrl.current);
     };
@@ -125,8 +141,81 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
     return fallback;
   }
 
-  async function playReply(id: string, position: number, rate: number, automatic = false) {
-    if (!voice.tts || audioRequest.current) return;
+  function stopPlayback() {
+    player.current?.pause();
+    if (utterance.current) {
+      utterance.current = null;
+      window.speechSynthesis.cancel();
+      setPlayback("idle");
+    }
+  }
+
+  function listenInBrowser() {
+    if (recognition.current) {
+      recognition.current.stop();
+      return;
+    }
+    const Recognition = browserRecognition();
+    if (!Recognition) return;
+    stopPlayback();
+    setError("");
+    const input = new Recognition();
+    recognition.current = input;
+    input.lang = "zh-CN";
+    let received = false;
+    input.onresult = ({ results }) => {
+      if (recognition.current !== input) return;
+      const text = Array.from(results, (result) => result[0]?.transcript ?? "").join("").trim();
+      if (!text) return;
+      received = true;
+      setDraft(text.slice(0, maxLearnerText));
+      setTranscriptionId(undefined);
+      setShowText(true);
+    };
+    const finish = () => {
+      if (recognition.current !== input) return;
+      recognition.current = null;
+      setMic("idle");
+      if (!received) {
+        setError(t.browserRecognitionFailed);
+        setShowText(true);
+      }
+    };
+    input.onend = finish;
+    input.onerror = finish;
+    try {
+      setMic("recording");
+      input.start();
+    } catch {
+      finish();
+    }
+  }
+
+  async function playReply(item: PracticeSession, position: number, rate: number, automatic = false) {
+    if (!hasPlayback || audioRequest.current) return;
+    const id = item.id;
+    if (!voice.tts) {
+      const text = position === 0 ? item.opening : item.turns.find((turn) => turn.position === position)?.reply;
+      if (!text) return;
+      stopPlayback();
+      setError("");
+      const synthesis = window.speechSynthesis;
+      const spoken = new SpeechSynthesisUtterance(text);
+      spoken.lang = "zh-CN";
+      spoken.rate = rate;
+      spoken.voice = synthesis.getVoices().find((candidate) => /^zh[-_]CN$/i.test(candidate.lang))
+        ?? synthesis.getVoices().find((candidate) => /^zh[-_]Hans/i.test(candidate.lang)) ?? null;
+      utterance.current = spoken;
+      spoken.onstart = () => { if (utterance.current === spoken) setPlayback("speaking"); };
+      spoken.onend = spoken.onerror = (event) => {
+        if (utterance.current !== spoken) return;
+        utterance.current = null;
+        setPlayback("idle");
+        if (!automatic && event.type === "error") setError(t.playbackFailed);
+      };
+      synthesis.speak(spoken);
+      return;
+    }
     const controller = new AbortController();
     audioRequest.current = controller;
     player.current?.pause();
@@ -176,7 +265,7 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
     operation.current = true;
     setBusy(true);
     setThinking(action === "reply" || (action === "finish" && fields.withSummary === true && Boolean(session?.turns.length)));
-    if (action === "reply" || action === "finish") player.current?.pause();
+    if (action === "reply" || action === "finish") stopPlayback();
     setError("");
     try {
       const updated = await requestPractice({ action, id: session?.id, revision: session?.revision, ...fields });
@@ -199,7 +288,7 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
         setRevisionReply(false);
         setRecording(undefined);
         setRecordingKey((count) => count + 1);
-        if (canAutoplay) void playReply(updated.id, updated.turns.length, normalSpeed(updated), true);
+        if (canAutoplay) void playReply(updated, updated.turns.length, normalSpeed(updated), true);
       }
       if (action === "finish") {
         setSummaryError(false);
@@ -297,7 +386,7 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
         {topic}
         <p>{t.disclosure} <Link href="/research" className="back">{researchCopyForLocale.consent}</Link></p>
         {kind === "call" && <p>{t.callDescription}</p>}
-        {!voice.asr && !voice.tts && <p className="status">{t.noVoice}</p>}
+        {!hasRecognition && !hasPlayback && <p className="status">{t.noVoice}</p>}
         {error && <p className="form-error" role="alert">{error}</p>}
         {resumeId && !error && <p className="form-error" role="alert">{t.error}</p>}
         <button type="button" className="button" disabled={busy || loading}
@@ -352,10 +441,10 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
   }
 
   function playButtons(session: PracticeSession, position: number) {
-    return voice.tts && (
+    return hasPlayback && (
       <div className="lesson-actions">
-        <button type="button" className="lesson-secondary" disabled={unavailable} onClick={() => playReply(session.id, position, normalSpeed(session))}>{t.play}</button>
-        <button type="button" className="lesson-secondary" disabled={unavailable} onClick={() => playReply(session.id, position, Math.min(.85, normalSpeed(session) * .85))}>{t.slow}</button>
+        <button type="button" className="lesson-secondary" disabled={unavailable} onClick={() => playReply(session, position, normalSpeed(session))}>{t.play}</button>
+        <button type="button" className="lesson-secondary" disabled={unavailable} onClick={() => playReply(session, position, Math.min(.85, normalSpeed(session) * .85))}>{t.slow}</button>
       </div>
     );
   }
@@ -387,7 +476,7 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
   return (
     <section className={`panel practice-panel${showPartner ? " practice-with-partner" : ""}`}>
       {showPartner && <PartnerPresence locale={locale} activity={activity}
-        pause={playback !== "idle" ? () => player.current?.pause() : undefined} />}
+        pause={playback !== "idle" ? stopPlayback : undefined} />}
       <div className="practice-session-options">
         <p className="status">{compact ? `${t.topic} · ` : ""}HSK {session.level}</p>
         {!compact && <label className="practice-mode">
@@ -421,14 +510,21 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
           }} onRecorded={setRecording} onStateChange={setMic}
             extraAction={recording && <button type="button" className="lesson-secondary" onClick={transcribe}>{t.transcribe}</button>} />
         </fieldset>
-      ) : !voice.asr && <p className="status">{t.noRecognition}</p>}
-      {!voice.tts && <p className="status">{t.noPlayback}</p>}
+      ) : browserVoice.asr && !turnLimit ? (
+        <div className="practice-record">
+          <p className="status">{t.browserRecognition}</p>
+          <button type="button" className="button" disabled={controlsBusy} onClick={listenInBrowser}>
+            {mic === "recording" ? diningCopy[locale].stop : diningCopy[locale].record}
+          </button>
+        </div>
+      ) : !hasRecognition && <p className="status">{t.noRecognition}</p>}
+      {!hasPlayback && <p className="status">{t.noPlayback}</p>}
       {transcriptionId && <p role="status">{t.transcriptReady}</p>}
       {researchStatus !== "off" && <p role="status">{researchCopyForLocale[researchStatus]}</p>}
       {!showPartner && recognizing && <p role="status">{t.listening}</p>}
-      {compact && voice.asr && !turnLimit && <button type="button" className="lesson-secondary"
+      {compact && hasRecognition && !turnLimit && <button type="button" className="lesson-secondary"
         aria-expanded={showText} onClick={() => setShowText(!showText)}>{showText ? t.hideTyping : t.typeInstead}</button>}
-      {turnLimit ? <p>{t.max}</p> : (!compact || !voice.asr || showText) && (
+      {turnLimit ? <p>{t.max}</p> : (!compact || !hasRecognition || showText) && (
         <form method="post" className="preferences lesson-reply" onSubmit={submit}>
           <label htmlFor="practice-message">{t.message}</label>
           <textarea id="practice-message" lang="zh-Hans" value={draft} onChange={(event) => {

@@ -1,4 +1,4 @@
-import { siteOrigin } from "@/lib/site-origin";
+import { previewBranchOrigin, siteOrigin } from "@/lib/site-origin";
 import { betterAuth } from "better-auth";
 import { toNextJsHandler } from "better-auth/next-js";
 import { getDatabase } from "./db";
@@ -9,9 +9,11 @@ function createAuth() {
   const secret = process.env.BETTER_AUTH_SECRET;
   if (!database || !baseURL || !secret) return undefined;
 
+  const branchOrigin = previewBranchOrigin();
   return betterAuth({
     appName: "中文伴",
     baseURL,
+    trustedOrigins: branchOrigin ? [branchOrigin] : [],
     secret,
     database,
     emailAndPassword: {

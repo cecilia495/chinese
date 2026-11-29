@@ -35,7 +35,8 @@ async function provider(path: string, body: FormData | object, timeout: number) 
   const headers = new Headers({ Authorization: `Bearer ${key}` });
   if (!(body instanceof FormData)) headers.set("Content-Type", "application/json");
 
-  const response = await fetch(`${base.replace(/\/+$/, "")}/${path}`, {
+  const endpoint = base.trim().replace(/\/+$/, "").replace(/\/chat\/completions$/, "");
+  const response = await fetch(`${endpoint}/${path}`, {
     method: "POST",
     headers,
     body: body instanceof FormData ? body : JSON.stringify(body),
@@ -43,7 +44,10 @@ async function provider(path: string, body: FormData | object, timeout: number) 
     cache: "no-store",
     signal: AbortSignal.timeout(timeout),
   });
-  if (!response.ok) throw new Error("Provider failed");
+  if (!response.ok) {
+    console.warn("Practice provider rejected request", path, response.status);
+    throw new Error("Provider failed");
+  }
   return response;
 }
 
@@ -66,12 +70,16 @@ async function completion(system: string, messages: { role: string; content: str
     model: process.env.PRACTICE_CHAT_MODEL,
     messages: [{ role: "system", content: system }, ...messages],
     response_format: { type: "json_object" },
-    max_tokens: 500,
+    max_tokens: 750,
+    ...(process.env.PRACTICE_CHAT_MODEL?.startsWith("doubao-seed-") && { thinking: { type: "disabled" } }),
   }, 15_000);
   const body = await response.json();
   const content = body?.choices?.[0]?.message?.content;
   if (typeof content !== "string" || content.length > 7000) throw new Error("Invalid completion");
-  return JSON.parse(content) as Record<string, unknown>;
+  const text = content.trim();
+  const result: unknown = JSON.parse(text.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i)?.[1] ?? text);
+  if (!result || typeof result !== "object" || Array.isArray(result)) throw new Error("Invalid completion object");
+  return result as Record<string, unknown>;
 }
 
 function field(result: Record<string, unknown>, key: string, length: number, required = false) {
