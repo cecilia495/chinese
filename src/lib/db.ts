@@ -7,7 +7,12 @@ export function getDatabase(): Pool | undefined {
   if (!connectionString) return undefined;
 
   if (!pool) {
-    pool = new Pool({ connectionString, connectionTimeoutMillis: 2500, query_timeout: 2500 });
+    pool = new Pool({
+      connectionString,
+      connectionTimeoutMillis: 5000,
+      query_timeout: 5000,
+      ...(process.env.VERCEL === "1" && { max: 2, idleTimeoutMillis: 5000, allowExitOnIdle: true }),
+    });
     pool.on("error", () => console.error("An idle PostgreSQL connection failed"));
   }
   return pool;

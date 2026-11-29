@@ -1,10 +1,11 @@
+import { siteOrigin } from "@/lib/site-origin";
 import { betterAuth } from "better-auth";
 import { toNextJsHandler } from "better-auth/next-js";
 import { getDatabase } from "./db";
 
 function createAuth() {
   const database = getDatabase();
-  const baseURL = process.env.BETTER_AUTH_URL;
+  const baseURL = siteOrigin();
   const secret = process.env.BETTER_AUTH_SECRET;
   if (!database || !baseURL || !secret) return undefined;
 

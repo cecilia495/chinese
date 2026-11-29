@@ -7,7 +7,7 @@ import { LessonRecorder, type RecordingState } from "@/app/learn/lesson-audio";
 import { diningCopy } from "@/lib/dining-i18n";
 import { dictionaries, type Locale } from "@/lib/i18n";
 import type { Level } from "@/lib/learner";
-import { feedbackModes, maxLearnerText, maxPracticeTurns, type PracticeKind, type PracticeSession } from "@/lib/practice";
+import { feedbackModes, maxAudioBytes, maxLearnerText, maxPracticeTurns, type PracticeKind, type PracticeSession } from "@/lib/practice";
 import { researchCopy } from "@/lib/research-i18n";
 import { practiceCopy } from "@/lib/practice-i18n";
 import { PartnerPresence, type PartnerActivity } from "./partner-presence";
@@ -233,6 +233,10 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
 
   async function transcribe() {
     if (!session || !recording || operation.current) return;
+    if (recording.size > maxAudioBytes) {
+      setError(t.recordingTooLarge);
+      return;
+    }
     operation.current = true;
     player.current?.pause();
     setRecognizing(true);

@@ -1,5 +1,6 @@
 "use server";
 
+import { siteOrigin } from "@/lib/site-origin";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDatabase } from "@/lib/db";
@@ -35,7 +36,7 @@ export async function savePreferences(form: FormData) {
       );
     } else {
       const jar = await cookies();
-      const options = { httpOnly: true, sameSite: "lax" as const, secure: process.env.BETTER_AUTH_URL?.startsWith("https://") ?? false, path: "/", maxAge: 60 * 60 * 24 * 365 };
+      const options = { httpOnly: true, sameSite: "lax" as const, secure: siteOrigin()?.startsWith("https://") ?? false, path: "/", maxAge: 60 * 60 * 24 * 365 };
       jar.set("zhb_locale", locale, options);
       jar.set("zhb_hsk", level, options);
     }

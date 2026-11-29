@@ -1,9 +1,11 @@
+import { siteOrigin } from "@/lib/site-origin";
 import { getDatabase } from "@/lib/db";
 import { getDiningLesson } from "@/lib/dining";
 import { diningModelConfigured, parseDiningRequest, requestDiningReply } from "@/lib/dining-model";
 import { getViewer } from "@/lib/preferences";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 function failure(status: number) {
   return Response.json({ ok: false }, { status });
@@ -11,11 +13,11 @@ function failure(status: number) {
 
 export async function POST(request: Request) {
   const database = getDatabase();
-  const canonicalUrl = process.env.BETTER_AUTH_URL;
+  const canonicalUrl = siteOrigin();
   if (!database || !canonicalUrl || !diningModelConfigured()) return failure(503);
 
   try {
-    if (request.headers.get("origin") !== new URL(canonicalUrl).origin) return failure(403);
+    if (request.headers.get("origin") !== canonicalUrl) return failure(403);
     const { user, needsSetup, preferences } = await getViewer();
     if (!user || needsSetup) return failure(401);
     const lesson = getDiningLesson(preferences.level);

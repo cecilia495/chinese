@@ -5,6 +5,7 @@ import { consentVersion, persistResearchAudio } from "@/lib/research";
 import { consumeQuota, loadPractice } from "@/lib/practice-store";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 const extensions = new Map([
   ["audio/webm", "webm"], ["audio/ogg", "ogg"], ["audio/mp4", "m4a"], ["audio/wav", "wav"],
@@ -19,6 +20,7 @@ export async function POST(request: Request) {
 
     if (request.headers.get("content-type")?.startsWith("multipart/form-data;")) {
       if (!services.asr) return fail(503);
+      // Keep the multipart request below the Vercel Function payload limit.
       const body = boundedPracticeBody(request, maxAudioBytes + 2048);
       if (!body) return fail(413);
       const form = await body.formData().catch(() => null);

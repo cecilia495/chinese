@@ -1,3 +1,4 @@
+import { siteOrigin } from "@/lib/site-origin";
 import { getDatabase } from "./db";
 import { getViewer } from "./preferences";
 
@@ -7,9 +8,9 @@ export function practiceFailure(status: number) {
 
 export async function authorizePractice(request: Request) {
   const database = getDatabase();
-  const url = process.env.BETTER_AUTH_URL;
+  const url = siteOrigin();
   if (!database || !url) return { error: practiceFailure(503) } as const;
-  if (request.headers.get("origin") !== new URL(url).origin) {
+  if (request.headers.get("origin") !== url) {
     return { error: practiceFailure(403) } as const;
   }
 

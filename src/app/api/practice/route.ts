@@ -6,6 +6,7 @@ import { discardUnsubmittedRecordings } from "@/lib/research";
 import { consumeQuota, loadPractice, savePracticeChange, storeMode, storeTurn } from "@/lib/practice-store";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 export async function POST(request: Request) {
   try {
