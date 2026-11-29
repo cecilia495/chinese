@@ -207,7 +207,7 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
         ?? synthesis.getVoices().find((candidate) => /^zh[-_]Hans/i.test(candidate.lang)) ?? null;
       utterance.current = spoken;
       spoken.onstart = () => { if (utterance.current === spoken) setPlayback("speaking"); };
-      spoken.onend = spoken.onerror = (event) => {
+      spoken.onend = spoken.onerror = (event: Event) => {
         if (utterance.current !== spoken) return;
         utterance.current = null;
         setPlayback("idle");
