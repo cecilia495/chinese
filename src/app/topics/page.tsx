@@ -6,6 +6,8 @@ import { isAdvancedExperience } from "@/lib/experience-level";
 import { useGuestPreferences } from "@/lib/guest-preferences";
 import { speakingActivities } from "@/lib/speaking-activities";
 
+const pilotOrigin = process.env.NEXT_PUBLIC_PILOT_ORIGIN;
+
 const categories = ["socialScenes", "restaurantScenes", "travelScenes", "campusScenes",
   "dailyScenes", "helpScenes", "businessScenes", "free"] as const;
 
@@ -17,6 +19,8 @@ export default function TopicsPage() {
     <Link className="back" href="/">{t("back")}</Link>
     <h1>{t("topics")}</h1>
     {isAdvancedExperience(experience) && <p role="status">{t("advancedNote")}</p>}
+    {pilotOrigin && /^https:\/\/[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?(?:\.ngrok-free\.app|\.ngrok-free\.dev|\.ngrok\.app|\.ngrok\.dev)\/?$/i.test(pilotOrigin) &&
+      <p><a className="lesson-secondary" href={new URL("/topics", pilotOrigin).href}>{t("restaurantPilot")}</a></p>}
     <div className="topic-results">
       {categories.map((category) => category === "restaurantScenes" ? <details key={category} className="panel">
         <summary>{t(category)}</summary>

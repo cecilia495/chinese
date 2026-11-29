@@ -82,6 +82,7 @@ const labels = {
   realTopics: ["练习日常生活中的对话。", "Practise conversations from everyday life.", "Entraînez-vous à converser dans des situations du quotidien.", "Отрабатывайте разговоры из повседневной жизни.", "تدرّب على محادثات من الحياة اليومية.", "Practica conversaciones de la vida cotidiana."],
   start: ["开始学习", "Start learning", "Commencer", "Начать обучение", "ابدأ التعلّم", "Empezar a aprender"],
   explore: ["浏览话题", "Explore topics", "Explorer les thèmes", "Смотреть темы", "استكشف الموضوعات", "Explorar temas"],
+  restaurantPilot: ["试用 AI 餐厅陪练", "Try AI restaurant practice", "Essayer le jeu de rôle au restaurant avec l’IA", "Попробовать диалог в ресторане с ИИ", "جرّب المحادثة في المطعم مع الذكاء الاصطناعي", "Probar la conversación en el restaurante con IA"],
   free: ["自由交流", "Free talk", "Conversation libre", "Свободный разговор", "محادثة حرّة", "Conversación libre"],
   coming: ["即将开放", "Coming soon", "Bientôt disponible", "Скоро", "قريبًا", "Próximamente"],
   developing: ["开发中", "In development", "En développement", "В разработке", "قيد التطوير", "En desarrollo"],
