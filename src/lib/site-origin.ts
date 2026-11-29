@@ -12,6 +12,18 @@ export function previewBranchOrigin() {
   }
 }
 
+export function additionalSiteOrigins(): string[] {
+  const branch = previewBranchOrigin();
+  if (branch) return [branch];
+
+  // Vercel provides a unique hostname for a staged production deployment.
+  // Deployment Protection still controls who can reach that hostname.
+  if (process.env.VERCEL_ENV === "production" && process.env.VERCEL_URL) {
+    return [`https://${process.env.VERCEL_URL}`];
+  }
+  return [];
+}
+
 export function allowedSiteOrigin(origin: string | null) {
-  return origin !== null && [siteOrigin(), previewBranchOrigin()].includes(origin);
+  return origin !== null && (origin === siteOrigin() || additionalSiteOrigins().includes(origin));
 }
