@@ -18,6 +18,15 @@ export type PracticeTurn = {
   mode: FeedbackMode;
 };
 
+export type TopicFeedback = {
+  outcome: "completed" | "partial" | "unclear";
+  evidence: string;
+  strength: string;
+  improvements: string[];
+  example: string;
+  retryPrompt: string;
+};
+
 export type PracticeSession = {
   id: string;
   kind: PracticeKind;
@@ -27,6 +36,7 @@ export type PracticeSession = {
   voice: string | null;
   speechRate: number | null;
   summary: string | null;
+  topicFeedback: TopicFeedback | null;
   ended: boolean;
   revision: number;
   turns: PracticeTurn[];

@@ -185,6 +185,13 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
       setResumeId(undefined);
       remember(key, updated.id);
 
+      if (action === "start") {
+        clips.current.clear();
+        if (audioUrl.current) URL.revokeObjectURL(audioUrl.current);
+        audioUrl.current = undefined;
+        setHasAudio(false);
+        setPlayback("idle");
+      }
       if (action === "start" || action === "reply") {
         setDraft("");
         setTranscriptionId(undefined);
@@ -299,9 +306,14 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
   }
 
   if (session.ended) {
+    const feedback = session.topicFeedback;
     return (
       <PracticeCompletion title={t.finished} home={common.back} actions={<>
-        <button type="button" className="lesson-secondary" onClick={() => {
+        <button type="button" className="lesson-secondary" disabled={busy} onClick={() => {
+          if (feedback) {
+            void run("start", { kind, retryOf: session.id });
+            return;
+          }
           remember(key);
           clips.current.clear();
           if (audioUrl.current) URL.revokeObjectURL(audioUrl.current);
@@ -310,12 +322,27 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
           setHasAudio(false);
           setPlayback("idle");
           setError("");
-        }}>{t.again}</button>
+        }}>{busy ? t.working : t.again}</button>
         <Link className="lesson-secondary" href={kind === "topic" ? "/talk" : "/topics"}>
           {kind === "topic" ? common.modes.talk.title : common.modes.topics.title}
         </Link>
       </>}>
-        <p>{session.summary ?? t.emptySummary}</p>
+        {error && <p className="form-error" role="alert">{error}</p>}
+        {feedback ? (
+          <dl className="practice-summary">
+            <dt>{t.outcome}</dt>
+            <dd>{t.outcomes[feedback.outcome]}</dd>
+            {feedback.evidence && <><dt>{t.evidence}</dt><dd lang="zh-Hans" dir="ltr">{feedback.evidence}</dd></>}
+            {feedback.strength && <><dt>{t.strength}</dt><dd>{feedback.strength}</dd></>}
+            {feedback.improvements.length > 0 && <>
+              <dt>{t.improvements}</dt>
+              <dd><ul>{feedback.improvements.map((item, index) => <li key={index}>{item}</li>)}</ul></dd>
+            </>}
+            {feedback.example && <><dt>{t.example}</dt><dd lang="zh-Hans" dir="ltr">{feedback.example}</dd></>}
+            <dt>{t.retryPrompt}</dt>
+            <dd lang="zh-Hans" dir="ltr">{feedback.retryPrompt}</dd>
+          </dl>
+        ) : <p>{session.summary ?? t.emptySummary}</p>}
       </PracticeCompletion>
     );
   }

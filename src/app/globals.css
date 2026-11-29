@@ -242,6 +242,10 @@ blockquote { margin: 1rem 0 0; padding: .7rem 1rem; border-inline-start: 3px sol
   .practice-with-partner > audio { margin-block: .25rem .55rem; }
 }
 
+.practice-summary dt { font-weight: 700; }
+.practice-summary dd { margin: .2rem 0 .85rem; overflow-wrap: anywhere; }
+.practice-summary dd ul { margin: 0; padding-inline-start: 1.25rem; }
+
 .practice-current p {
   margin-block: .4rem 0;
   font-size: clamp(1.2rem, 4vw, 1.6rem);

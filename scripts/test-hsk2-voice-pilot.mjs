@@ -61,7 +61,17 @@ try {
   await page.getByRole("button",{name:"Play reply",exact:true}).click();
   await page.waitForFunction(()=>document.querySelector(".practice-panel > audio")?.currentTime > .1);
   await page.getByRole("button",{name:"End practice",exact:true}).click();
-  await page.getByText("You placed a clear order.",{exact:true}).waitFor();
+  const summary = page.locator(".practice-summary");
+  await summary.getByText("Partially completed",{exact:true}).waitFor();
+  await summary.getByText("一共多少钱",{exact:true}).waitFor();
+  await summary.getByText("You stated what you wanted.",{exact:true}).waitFor();
+  assert.equal(await summary.locator("ul > li").count(),1);
+  const nextQuestion = "今天有包子，你想要几个？";
+  await summary.getByText(nextQuestion,{exact:true}).waitFor();
+  await page.reload();
+  await summary.getByText(nextQuestion,{exact:true}).waitFor();
+  await page.getByRole("button",{name:"Practice again",exact:true}).click();
+  await page.locator(".practice-current").getByText(nextQuestion,{exact:true}).waitFor();
   assert.deepEqual(errors,[]);
-  console.log("Passed HSK 2 phone-width pilot: local ASR and TTS, ASR error and same-audio retry, two fixture chat turns, and summary.");
+  console.log("Passed HSK 2 phone-width pilot: local ASR and TTS, ASR error and same-audio retry, two fixture chat turns, structured feedback, reload, and a linked retry question.");
 } finally {await browser.close();}

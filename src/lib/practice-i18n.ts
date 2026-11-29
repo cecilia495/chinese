@@ -49,6 +49,13 @@ const en = {
   finished: "Practice finished",
   emptySummary: "No AI summary was saved for this practice.",
   again: "Practice again",
+  outcome: "Task result",
+  outcomes: { completed: "Completed", partial: "Partially completed", unclear: "Not enough evidence" },
+  evidence: "From your conversation",
+  strength: "What you did well",
+  improvements: "What to work on",
+  example: "A more natural way to say it",
+  retryPrompt: "Your next practice question",
   max: "This session has reached its message limit. End practice to start another.",
 };
 
@@ -103,6 +110,13 @@ const zh: typeof en = {
   finished: "练习结束",
   emptySummary: "本次练习没有保存 AI 小结。",
   again: "再练一次",
+  outcome: "任务结果",
+  outcomes: { completed: "已完成", partial: "部分完成", unclear: "暂无法判断" },
+  evidence: "你在对话中说过",
+  strength: "做得好的地方",
+  improvements: "可以改进的地方",
+  example: "更自然的说法",
+  retryPrompt: "下一道复练题",
   max: "本轮已达到消息上限，结束练习后可以重新开始。",
 };
 

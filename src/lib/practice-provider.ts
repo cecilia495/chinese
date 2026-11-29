@@ -1,6 +1,6 @@
 import type { Locale } from "./i18n";
 import type { Level } from "./learner";
-import type { FeedbackMode, PracticeSession } from "./practice";
+import type { FeedbackMode, PracticeSession, TopicFeedback } from "./practice";
 
 const difficulties: Record<Level, string> = {
   "1": "使用最常见的词和简单句。回复优先保持在25个汉字以内，每次只问一个具体问题。",
@@ -111,6 +111,32 @@ export async function practiceSummary(session: PracticeSession, locale: Locale) 
     [...context(session), { role: "user", content: "请总结以上练习。" }],
   );
   return field(result, "summary", 700, true);
+}
+
+export async function assessRestaurantPractice(session: PracticeSession, locale: Locale, goal: string): Promise<TopicFeedback> {
+  const system = [
+    `你是普通话教练。只根据这段 HSK ${session.level} 的真实对话，核对交际目标：${goal}`,
+    session.level === "2" ? hsk2RestaurantTask : "",
+    "不要凭对话轮数认为任务完成。不要推断发音或声调，不要打分，不要把任务说明当作学生已经做过的事。",
+    "只返回 JSON：outcome 为 completed、partial 或 unclear；evidence 为从学生某一条原话逐字复制的一小段，不添加引号或标点；",
+    `strength 是从真实表达可见的一个亮点；证据不足时为空。improvements 是最多两条具体建议，使用 ${explanationLanguage(locale)}。`,
+    `strength 也使用 ${explanationLanguage(locale)}。example 是一句更自然的简体中文表达。retryPrompt 是相关但稍有变化的中文店员问题，只问一个问题。`,
+  ].join("\n");
+  const result = await completion(system, [...context(session), { role: "user", content: "请评估以上练习。" }]);
+  const outcome = result.outcome;
+  if (outcome !== "completed" && outcome !== "partial" && outcome !== "unclear") throw new Error("Invalid outcome");
+  const evidence = field(result, "evidence", 140);
+  const strength = field(result, "strength", 300);
+  if (evidence ? !session.turns.some((turn) => turn.learner.includes(evidence)) : outcome !== "unclear" || strength) {
+    throw new Error("Feedback evidence is missing or unverifiable");
+  }
+  const raw = result.improvements;
+  if (!Array.isArray(raw) || raw.length > 2) throw new Error("Invalid improvement list");
+  const improvements = raw.map((value) => field({ value }, "value", 300, true));
+  const example = field(result, "example", 180, true);
+  const retryPrompt = field(result, "retryPrompt", 180, true);
+  if (![example, retryPrompt].every((text) => /\p{Script=Han}/u.test(text))) throw new Error("Mandarin practice text required");
+  return { outcome, evidence, strength, improvements, example, retryPrompt };
 }
 
 export async function recognizeMandarin(audio: File, extension: string) {

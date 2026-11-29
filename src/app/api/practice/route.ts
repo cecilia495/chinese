@@ -1,6 +1,6 @@
 import { getDiningLesson } from "@/lib/dining";
-import { isKind, isMode, isSessionId, maxLearnerText, maxPracticeTurns } from "@/lib/practice";
-import { practiceReply, practiceServices, practiceSummary } from "@/lib/practice-provider";
+import { isKind, isMode, isSessionId, maxLearnerText, maxPracticeTurns, type TopicFeedback } from "@/lib/practice";
+import { assessRestaurantPractice, practiceReply, practiceServices, practiceSummary } from "@/lib/practice-provider";
 import { authorizePractice, practiceFailure as fail, readPracticeJson } from "@/lib/practice-request";
 import { discardUnsubmittedRecordings } from "@/lib/research";
 import { consumeQuota, loadPractice, savePracticeChange, storeMode, storeTurn } from "@/lib/practice-store";
@@ -20,13 +20,21 @@ export async function POST(request: Request) {
       if (!isKind(input.kind)) return fail(400);
       const lesson = getDiningLesson(preferences.level);
       if (input.kind === "topic" && !lesson) return fail(404);
-      const opening = input.kind === "topic" && lesson ? lesson.scenario[0].prompt
-        : preferences.level === "1" || preferences.level === "2" ? "你好！你想聊什么？" : "你好！今天想聊些什么？";
+      let retry: { id: string; prompt: string } | undefined;
+      if (input.retryOf !== undefined) {
+        if (input.kind !== "topic" || !isSessionId(input.retryOf)) return fail(400);
+        const original = await loadPractice(database, user.id, input.retryOf);
+        if (!original || original.kind !== "topic" || !original.ended || original.level !== preferences.level
+            || !original.topicFeedback?.retryPrompt) return fail(404);
+        retry = { id: original.id, prompt: original.topicFeedback.retryPrompt };
+      }
+      const opening = retry?.prompt ?? (input.kind === "topic" && lesson ? lesson.scenario[0].prompt
+        : preferences.level === "1" || preferences.level === "2" ? "你好！你想聊什么？" : "你好！今天想聊些什么？");
       const { rows } = await database.query<{ id: string }>(
-        `INSERT INTO practice_sessions (user_id, kind, topic_id, hsk_level, interface_language, feedback_mode, opening, voice_id, speech_rate)
-         SELECT user_id, $2, $3, $4, $5, default_feedback_mode, $6, voice_id, speech_rate
+        `INSERT INTO practice_sessions (user_id, kind, topic_id, hsk_level, interface_language, feedback_mode, opening, voice_id, speech_rate, retry_of)
+         SELECT user_id, $2, $3, $4, $5, default_feedback_mode, $6, voice_id, speech_rate, $7
          FROM learner_profiles WHERE user_id = $1 RETURNING id`,
-        [user.id, input.kind, input.kind === "topic" ? "dining" : null, preferences.level, preferences.locale, opening],
+        [user.id, input.kind, input.kind === "topic" ? "dining" : null, preferences.level, preferences.locale, opening, retry?.id ?? null],
       );
       return Response.json({ session: await loadPractice(database, user.id, rows[0].id) });
     }
@@ -64,17 +72,24 @@ export async function POST(request: Request) {
           isSessionId(input.transcriptionId) ? input.transcriptionId : null, revisionOf));
     } else if (input.action === "finish") {
       let summary: string | null = null;
+      let topicFeedback: TopicFeedback | null = null;
       if (session.turns.length && input.withSummary === true) {
         if (!practiceServices().model) return fail(503);
         if (!await consumeQuota(database, user.id, "model")) return fail(429);
         try {
-          summary = await practiceSummary(session, preferences.locale);
+          const lesson = session.kind === "topic" ? getDiningLesson(session.level) : undefined;
+          if (lesson) {
+            topicFeedback = await assessRestaurantPractice(session, preferences.locale, lesson.goal.zh);
+            summary = topicFeedback.strength || topicFeedback.improvements[0] || null;
+          } else {
+            summary = await practiceSummary(session, preferences.locale);
+          }
         } catch {
           return fail(502);
         }
       }
       saved = await savePracticeChange(database, user.id, session, async (client) => {
-        await client.query("UPDATE practice_sessions SET ended_at = now(), summary = $2 WHERE id = $1", [session.id, summary]);
+        await client.query("UPDATE practice_sessions SET ended_at = now(), summary = $2, topic_feedback = $3 WHERE id = $1", [session.id, summary, topicFeedback]);
         await client.query("DELETE FROM practice_transcriptions WHERE session_id = $1", [session.id]);
       });
     } else {

@@ -5,7 +5,7 @@ export async function loadPractice(database: Pool, userId: string, id: string): 
   const { rows } = await database.query<PracticeSession>(
     `SELECT s.id, s.kind, s.hsk_level AS level, s.feedback_mode AS mode, s.opening,
             s.voice_id AS voice, s.speech_rate::double precision AS "speechRate",
-            s.summary, s.ended_at IS NOT NULL AS ended, s.revision,
+            s.summary, s.topic_feedback AS "topicFeedback", s.ended_at IS NOT NULL AS ended, s.revision,
             COALESCE((SELECT jsonb_agg(jsonb_build_object(
                 'position', t.position, 'learner', t.learner_text, 'reply', t.assistant_text,
                 'translation', t.translation, 'hint', t.hint, 'feedback', t.feedback,
