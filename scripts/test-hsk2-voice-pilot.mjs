@@ -20,8 +20,9 @@ try {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(base + "/settings");
+  await page.locator("select[name=locale]").selectOption("en");
   await page.locator("select[name=level]").selectOption("2");
-  await page.getByRole("button",{name:"Save preferences",exact:true}).click();
+  await page.locator("form.preferences button[type=submit]").click();
   await page.waitForURL(base + "/");
   await page.goto(base + "/topics");
   await page.getByText("Ask for the total and confirm your order.",{exact:true}).waitFor();
