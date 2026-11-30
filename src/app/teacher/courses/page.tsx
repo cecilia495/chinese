@@ -21,6 +21,8 @@ export default async function TeacherCourses({ searchParams }: { searchParams: P
     <section className="subpage teacher">
       <Link className="back" href="/teacher">返回教师端</Link>
       <h1>HSK 1 课程审核</h1>
+      <Link href="/teacher/courses/materials">查看 40 单元审校素材</Link>
+      <Link href="/teacher/courses/library">HSK 1–9 批量课程管理</Link>
       <div className="panel">
         <h2>点主食和茶</h2>
         <p>{published ? "已发布" : "准备中 · 待审校"}</p>

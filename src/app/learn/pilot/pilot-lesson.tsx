@@ -13,10 +13,11 @@ import styles from "./pilot.module.css";
 
 const languageNames = ["中文", "English", "Français", "Русский", "العربية", "Español"];
 
-type LessonView = {
+export type LessonView = {
   title: Localized;
   grammar: Localized;
-  dialogue: string;
+  dialogue?: string;
+  passageLength?: number;
   words: readonly { serial: number; text: string; pinyin: string; audio?: string; example: number; meaning: Localized; review?: boolean }[];
   phrases: readonly { text: string; pinyin: string; audio?: string; example: number; translation: Localized }[];
   lines: readonly { text: string; pinyin: string; audio: string; translation: Localized }[];
@@ -25,10 +26,10 @@ type LessonView = {
 const hsk1 = { title: copy.title, grammar: copy.grammar, dialogue: "1/dialogue", lines: hsk1Lines,
   phrases: hsk1Phrases, words: hsk1Words.map((word) => ({ ...word, review: false })) };
 
-export function PilotLesson({ level = 1, supportLanguage, saveToAccount = false, startConversation = false, published = false, conversation }: {
-  level?: 1 | 2 | 3; supportLanguage?: Language | null; saveToAccount?: boolean; startConversation?: boolean; published?: boolean; conversation?: ReactNode;
+export function PilotLesson({ level = 1, supportLanguage, saveToAccount = false, startConversation = false, published = false, conversation, course }: {
+  level?: number; course?: LessonView; supportLanguage?: Language | null; saveToAccount?: boolean; startConversation?: boolean; published?: boolean; conversation?: ReactNode;
 }) {
-  const lesson: LessonView = level === 3 ? hsk3 : level === 2 ? hsk2 : hsk1;
+  const lesson: LessonView = course ?? (level === 3 ? hsk3 : level === 2 ? hsk2 : hsk1);
   const { lines, phrases, words } = lesson;
   const [tab, setTab] = useState<"words" | "phrases" | "text">("words");
   const [shadowing, setShadowing] = useState(false);
@@ -82,7 +83,7 @@ export function PilotLesson({ level = 1, supportLanguage, saveToAccount = false,
     setStatus("loading");
     try {
       if (choice === undefined) {
-        audio.src = `/audio/dining/${clip}.mp3`;
+        audio.src = clip.startsWith("/audio/") ? clip : `/audio/dining/${clip}.mp3`;
       } else {
         const response = await fetch("/api/learn/hsk2", {
           method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(25_000),
@@ -261,7 +262,7 @@ export function PilotLesson({ level = 1, supportLanguage, saveToAccount = false,
       {tab === "text" && <section className="panel">
         <h2>{t(copy.text)}</h2>
         <div className={styles.options}>
-          {playback(lesson.dialogue, t(copy.play))}
+          {lesson.dialogue && playback(lesson.dialogue, t(copy.play))}
           <label>{t(copy.speed)}
             <select value={speed} onChange={(event) => {
               const value = Number(event.target.value);
@@ -273,7 +274,7 @@ export function PilotLesson({ level = 1, supportLanguage, saveToAccount = false,
           </label>
         </div>
         <ul className={styles.items}>
-          {lines.slice(0, 4).map((line) => (
+          {lines.slice(0, lesson.passageLength ?? 4).map((line) => (
             <li key={line.text}>
               {playback(line.audio, line.text, true)}
               {showPinyin && <p lang="zh-Latn" dir="ltr">{line.pinyin}</p>}
@@ -286,7 +287,7 @@ export function PilotLesson({ level = 1, supportLanguage, saveToAccount = false,
         <button className="lesson-secondary" type="button" aria-expanded={shadowing} onClick={() => { resetRecognition(); setShadowing(!shadowing); }}>
           <Mic size={17} aria-hidden="true" />{t(copy.record)}
         </button>
-        {(conversation || level === 2) && <button className="lesson-secondary" type="button" aria-expanded={speaking} onClick={() => setSpeaking(!speaking)}>
+        {(conversation || (!course && level === 2)) && <button className="lesson-secondary" type="button" aria-expanded={speaking} onClick={() => setSpeaking(!speaking)}>
           <MessageCircle size={17} aria-hidden="true" />{t(copy.chat)}
         </button>}
       </div>
@@ -303,7 +304,7 @@ export function PilotLesson({ level = 1, supportLanguage, saveToAccount = false,
         {recognitionError && <p role="alert">{t(copy.recognitionUnavailable)}</p>}
         {recognized && <p role="status">{t(copy.transcript)} <bdi lang="zh-Hans" dir="ltr">{recognized}</bdi></p>}
       </section>}
-      {speaking && (conversation ?? (level === 2 && <Hsk2Conversation language={language} showTranslation={showTranslation} onHear={(choice) => void play("", choice)} />))}
+      {speaking && (conversation ?? (!course && level === 2 && <Hsk2Conversation language={language} showTranslation={showTranslation} onHear={(choice) => void play("", choice)} />))}
     </article>
   );
 }

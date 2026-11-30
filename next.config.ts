@@ -8,10 +8,11 @@ const commonHeaders = [
   { key: "Content-Security-Policy", value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'" },
 ];
 
-const protectedPaths = ["/account", "/settings", "/research", "/progress", "/vocabulary", "/teacher/:path*", "/api/teacher/:path*"];
+const protectedPaths = ["/account", "/settings", "/research", "/progress", "/vocabulary", "/teacher/:path*", "/learn/course/:path*", "/api/teacher/:path*"];
 
 const config: NextConfig = {
   poweredByHeader: false,
+  outputFileTracingIncludes: { "/teacher/courses/library": ["./public/audio/**/*.mp3"] },
   async headers() {
     return [
       { source: "/:path*", headers: commonHeaders },

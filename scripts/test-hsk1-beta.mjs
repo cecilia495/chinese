@@ -42,11 +42,19 @@ try {
   assert.equal((await post(student, "/api/learn/hsk2", {})).status(), 404);
   await page.goto(base + "/teacher/courses");
   await page.waitForURL("**/teacher");
+  await page.goto(base + "/teacher/courses/materials?unit=1");
+  await page.waitForURL("**/teacher");
   assert.equal((await student.request.get(base + "/api/teacher/export?format=json")).status(), 403);
 
   await database.query("INSERT INTO teacher_roles (user_id) VALUES ($1)", [publisher.id]);
   await database.query("INSERT INTO curriculum_publisher_roles (user_id) VALUES ($1)", [publisher.id]);
   await database.query("INSERT INTO teacher_students (teacher_id, learner_id) VALUES ($1, $2)", [publisher.id, learner.id]);
+  await admin.goto(base + "/teacher/courses");
+  await admin.getByRole("link", { name: "查看 40 单元审校素材" }).click();
+  await admin.getByRole("heading", { name: "HSK 1 教材审校素材" }).waitFor();
+  await admin.getByRole("link", { name: "第 1 单元 · 问候与称呼", exact: true }).click();
+  await admin.getByRole("heading", { name: "第 1 单元 · 问候与称呼", exact: true }).waitFor();
+  assert.equal(await admin.getByRole("button", { name: "批准并发布" }).count(), 0);
   await admin.goto(base + "/teacher/courses");
   await admin.getByRole("link", { name: "打开审校" }).click();
   await admin.getByRole("heading", { name: "点主食和茶", exact: true }).waitFor();
@@ -56,6 +64,51 @@ try {
   await admin.getByText("已发布", { exact: true }).waitFor();
   await admin.getByRole("button", { name: "布置课程" }).click();
   await admin.getByText("已布置", { exact: true }).waitFor();
+
+  // Disposable data exercises the real batch import and publication actions.
+  const translations = ["茶", "tea", "thé", "чай", "شاي", "té"];
+  const course = {
+    id: "test-tea", level: 1, topic: "L1-food",
+    lesson: {
+      title: ["茶课测试", ...translations.slice(1)], grammar: translations, passageLength: 1,
+      words: [{ serial: 17, text: "茶", pinyin: "chá", meaning: translations, audio: "/audio/dining/pilot/word-tea.mp3", example: 0, review: false }],
+      phrases: [{ text: "喝茶", pinyin: "hē chá", translation: translations, audio: "/audio/dining/pilot/phrase-tea.mp3", example: 0 }],
+      lines: [{ text: "我想喝茶。谢谢！", pinyin: "Wǒ xiǎng hē chá. Xièxie!", translation: translations, audio: "/audio/dining/pilot/line-4.mp3" }],
+    },
+  };
+  await admin.goto(base + "/teacher/courses/library");
+  async function upload(courses) {
+    await admin.locator('input[type="file"]').setInputFiles({
+      name: "courses.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(courses)),
+    });
+    await admin.getByRole("button", { name: "检查并导入草稿" }).click();
+  }
+  const invalid = structuredClone(course);
+  invalid.id = "test-invalid-tea";
+  invalid.lesson.words[0].audio = invalid.lesson.lines[0].audio;
+  await upload([course, invalid]);
+  await admin.waitForURL("**/library?result=invalid");
+  assert.equal((await database.query("SELECT 1 FROM curriculum_lesson_revisions")).rowCount, 0);
+  await upload([course]);
+  await admin.waitForURL("**/library?result=imported");
+  const draft = await admin.getByRole("link", { name: /茶课测试/ }).getAttribute("href");
+  assert.equal((await student.request.get(base + draft)).status(), 404);
+  assert.equal((await student.request.get(base + "/learn/course/test-tea")).status(), 404);
+  assert.equal((await teacher.request.get(base + draft)).status(), 200);
+  await admin.getByRole("checkbox", { name: "选中这个版本" }).check();
+  await admin.locator('input[name="reviewed"]').check();
+  await admin.getByRole("button", { name: "批量发布所选版本" }).click();
+  await admin.waitForURL("**/library?result=published");
+  await page.goto(base + "/learn/topics?level=1");
+  await page.getByRole("link", { name: "茶课测试" }).click();
+  await page.getByRole("button", { name: "茶", exact: true }).click();
+  await page.getByRole("button", { name: "茶", exact: true }).last().click();
+  await page.waitForFunction(() => document.querySelector("article > audio").currentTime > 0.12);
+  assert.equal((await database.query("SELECT 1 FROM curriculum_lesson_views WHERE lesson_id = 'test-tea'")).rowCount, 1);
+  for (const level of [2, 3, 4, 5, 6, 7, 8, 9]) {
+    await page.goto(base + "/learn/topics?level=" + level);
+    assert.ok(await page.locator("section.lesson ul.learning-list > li").count() >= 14);
+  }
 
   await page.goto(base + "/learn/topics?level=1");
   await page.getByRole("link", { name: "开始学习", exact: true }).click();

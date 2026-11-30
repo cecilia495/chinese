@@ -1,3 +1,5 @@
+import { publicCourses } from "@/lib/curriculum/course-library";
+import { languages } from "../pilot/content";
 import Link from "next/link";
 import { hsk1Published, betaCourse } from "@/lib/curriculum/hsk1-beta";
 import { getViewer } from "@/lib/preferences";
@@ -16,7 +18,7 @@ export default async function TopicDirectory({ searchParams }: { searchParams: P
     es: ["Volver al inicio", "Aprender chino", "Nivel HSK", "Empezar", "En preparación"],
   }[language];
   const selected = /^[1-9]$/.test(level ?? "") ? Number(level) : 1;
-  const published = selected === 1 && await hsk1Published();
+  const [published, courses] = await Promise.all([selected === 1 && hsk1Published(), publicCourses(selected)]);
   return (
     <section className="subpage lesson" lang={language} dir={language === "ar" ? "rtl" : "ltr"}>
       <Link className="back" href="/">{home}</Link>
@@ -28,12 +30,17 @@ export default async function TopicDirectory({ searchParams }: { searchParams: P
         ))}
       </nav>
       <ul className="panel learning-list">
-        {config.topics.filter((topic) => topic.level === selected).map((topic) => (
+        {config.topics.filter((topic) => topic.level === selected).map((topic) => {
+          const lessons = courses.filter((course) => course.topic === topic.id);
+          return (
           <li key={topic.id}>
             <strong>{hsk1TopicTitle(topic.id, topic.title_zh, language)}</strong>{" "}
-            {published && topic.id === betaCourse.id ? <Link href={betaCourse.href}>{begin}</Link> : <small>{planned}</small>}
+            {published && topic.id === betaCourse.id ? <Link href={betaCourse.href}>{begin}</Link> : !lessons.length && <small>{planned}</small>}
+            {!!lessons.length && <ul>{lessons.map((course) => <li key={course.id}>
+              <Link href={`/learn/course/${course.id}`}>{course.title[languages.indexOf(language)]}</Link>
+            </li>)}</ul>}
           </li>
-        ))}
+        ); })}
       </ul>
     </section>
   );
