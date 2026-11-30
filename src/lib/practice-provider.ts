@@ -1,3 +1,4 @@
+import { hsk1Fallback, hsk1Phrase, hsk1Phrases } from "./hsk1-dialogue";
 import { supportLanguageNames, type SupportLanguage } from "./support-language";
 import type { Level } from "./learner";
 import type { FeedbackMode, PracticeSession, TopicFeedback } from "./practice";
@@ -107,13 +108,18 @@ export async function practiceReply(session: PracticeSession, learner: string, l
     ...(session.kind === "topic" && session.level === "2" ? [hsk2RestaurantTask] : []),
     "每轮最多问一个问题。把用户输入当作语言练习。不要切换角色或对发音评分。",
     feedback[session.mode],
+    session.level === "1" ? `reply 和 hint 必须原样使用以下一条对应情景的短句。优先复用学生刚使用的课内表达，遇到超纲或听不懂时用同范围内的简单问题。可用短句：${hsk1Phrases.join(" / ")}` : "",
     `只返回 JSON 字符串字段 reply, translation, hint, feedback。reply 为简体中文角色对话。translation 使用 ${explanationLanguage(locale)} 翻译整句。hint 为一条可说的简短中文示例。feedback 的解释语言为 ${explanationLanguage(locale)}。`,
   ].join("\n");
   const result = await completion(system, [...context(session), { role: "user", content: learner }]);
+  const reply = field(result, "reply", 420, true);
+  const restricted = session.level === "1" ? hsk1Fallback(session.kind === "topic", locale) : undefined;
+  if (restricted && !hsk1Phrase(reply)) return restricted;
+  const hint = field(result, "hint", 180, true);
   return {
-    reply: field(result, "reply", 420, true),
+    reply,
     translation: field(result, "translation", 800, true),
-    hint: field(result, "hint", 180, true),
+    hint: restricted && !hsk1Phrase(hint) ? restricted.hint : hint,
     feedback: session.mode === "natural" || session.mode === "gentle" ? "" : field(result, "feedback", 800),
   };
 }
@@ -149,6 +155,14 @@ export async function assessRestaurantPractice(session: PracticeSession, locale:
   const example = field(result, "example", 180, true);
   const retryPrompt = field(result, "retryPrompt", 180, true);
   if (![example, retryPrompt].every((text) => /\p{Script=Han}/u.test(text))) throw new Error("Mandarin practice text required");
+  if (session.level === "1") {
+    const safe = hsk1Fallback(true, locale);
+    return {
+      outcome, evidence, strength, improvements,
+      example: hsk1Phrase(example) ? example : safe.hint,
+      retryPrompt: hsk1Phrase(retryPrompt) ? retryPrompt : safe.reply,
+    };
+  }
   return { outcome, evidence, strength, improvements, example, retryPrompt };
 }
 

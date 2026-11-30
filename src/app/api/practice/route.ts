@@ -1,3 +1,5 @@
+import { hsk1Published } from "@/lib/curriculum/hsk1-beta";
+import { hsk1Phrase } from "@/lib/hsk1-dialogue";
 import { getDiningLesson } from "@/lib/dining";
 import { isKind, isMode, isSessionId, maxLearnerText, maxPracticeTurns, type TopicFeedback } from "@/lib/practice";
 import { assessRestaurantPractice, practiceReply, practiceServices, practiceSummary } from "@/lib/practice-provider";
@@ -20,23 +22,23 @@ export async function POST(request: Request) {
     if (input.action === "start") {
       if (!practiceServices().model) return fail(503);
       if (!isKind(input.kind)) return fail(400);
-      const lesson = getDiningLesson(preferences.level);
-      if (input.kind === "topic" && !lesson) return fail(404);
+      const lesson = getDiningLesson("1");
+      if (input.kind === "topic" && (!lesson || !await hsk1Published())) return fail(404);
       let retry: { id: string; prompt: string } | undefined;
       if (input.retryOf !== undefined) {
         if (input.kind !== "topic" || !isSessionId(input.retryOf)) return fail(400);
         const original = await loadPractice(database, user.id, input.retryOf);
-        if (!original || original.kind !== "topic" || !original.ended || original.level !== preferences.level
+        if (!original || original.kind !== "topic" || !original.ended || original.level !== "1"
             || !original.topicFeedback?.retryPrompt) return fail(404);
-        retry = { id: original.id, prompt: original.topicFeedback.retryPrompt };
+        retry = { id: original.id, prompt: hsk1Phrase(original.topicFeedback.retryPrompt) ? original.topicFeedback.retryPrompt : "你想吃什么？" };
       }
       const opening = retry?.prompt ?? (input.kind === "topic" && lesson ? lesson.scenario[0].prompt
-        : preferences.level === "1" || preferences.level === "2" ? "你好！你想聊什么？" : "你好！今天想聊些什么？");
+        : "你好！你今天好吗？");
       const { rows } = await database.query<{ id: string }>(
         `INSERT INTO practice_sessions (user_id, kind, topic_id, hsk_level, interface_language, feedback_mode, opening, voice_id, speech_rate, retry_of)
          SELECT user_id, $2, $3, $4, $5, default_feedback_mode, $6, voice_id, speech_rate, $7
          FROM learner_profiles WHERE user_id = $1 RETURNING id`,
-        [user.id, input.kind, input.kind === "topic" ? "dining" : null, preferences.level, preferences.locale, opening, retry?.id ?? null],
+        [user.id, input.kind, input.kind === "topic" ? "dining" : null, "1", preferences.locale, opening, retry?.id ?? null],
       );
       return Response.json({ session: await loadPractice(database, user.id, rows[0].id) });
     }
@@ -45,6 +47,7 @@ export async function POST(request: Request) {
     const session = await loadPractice(database, user.id, input.id);
     if (!session) return fail(404);
     if (input.action === "load") return Response.json({ session });
+    if (session.level !== "1" || (session.kind === "topic" && !await hsk1Published())) return fail(404);
     if (session.ended || input.revision !== session.revision) return fail(409);
 
     let saved: boolean;

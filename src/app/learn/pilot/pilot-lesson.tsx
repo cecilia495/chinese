@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MessageCircle, Mic, Pause, Play, Settings, Square, Volume2 } from "lucide-react";
 import { saveSupportLanguage } from "../../actions";
 import { LessonRecorder } from "../lesson-audio";
@@ -25,8 +25,8 @@ type LessonView = {
 const hsk1 = { title: copy.title, grammar: copy.grammar, dialogue: "1/dialogue", lines: hsk1Lines,
   phrases: hsk1Phrases, words: hsk1Words.map((word) => ({ ...word, review: false })) };
 
-export function PilotLesson({ level = 1, supportLanguage, saveToAccount = false, startConversation = false }: {
-  level?: 1 | 2 | 3; supportLanguage?: Language | null; saveToAccount?: boolean; startConversation?: boolean;
+export function PilotLesson({ level = 1, supportLanguage, saveToAccount = false, startConversation = false, published = false, conversation }: {
+  level?: 1 | 2 | 3; supportLanguage?: Language | null; saveToAccount?: boolean; startConversation?: boolean; published?: boolean; conversation?: ReactNode;
 }) {
   const lesson: LessonView = level === 3 ? hsk3 : level === 2 ? hsk2 : hsk1;
   const { lines, phrases, words } = lesson;
@@ -138,7 +138,7 @@ export function PilotLesson({ level = 1, supportLanguage, saveToAccount = false,
     try {
       const form = new FormData();
       form.set("audio", recording);
-      const response = await fetch("/api/learn/hsk2", {
+      const response = await fetch("/api/learn/hsk1", {
         method: "POST", body: form, signal: AbortSignal.any([controller.signal, AbortSignal.timeout(25_000)]),
       });
       if (!response.ok) throw new Error();
@@ -164,8 +164,17 @@ export function PilotLesson({ level = 1, supportLanguage, saveToAccount = false,
   }
 
   return (
-    <article className={styles.lesson} lang={language === "zh" ? "zh-Hans" : language} dir={language === "ar" ? "rtl" : "ltr"}>
-      <p className="status">HSK {level} · {t(copy.draft)}</p>
+    <article onPlay={(event) => {
+      if (!(event.target instanceof HTMLAudioElement)) return;
+      if (event.target !== player.current && player.current && !player.current.paused) {
+        player.current.pause();
+        setStatus("paused");
+      }
+      for (const other of event.currentTarget.querySelectorAll("audio")) {
+        if (other !== event.target && !other.paused) other.pause();
+      }
+    }} className={styles.lesson} lang={language === "zh" ? "zh-Hans" : language} dir={language === "ar" ? "rtl" : "ltr"}>
+      <p className="status">HSK {level}{!published && <> · {t(copy.draft)}</>}</p>
       <h1>{t(lesson.title)}</h1>
       <details className={styles.settings}>
         <summary><Settings size={18} aria-hidden="true" /><span className={styles.hiddenLabel}>{t(copy.language)}</span></summary>
@@ -277,24 +286,24 @@ export function PilotLesson({ level = 1, supportLanguage, saveToAccount = false,
         <button className="lesson-secondary" type="button" aria-expanded={shadowing} onClick={() => { resetRecognition(); setShadowing(!shadowing); }}>
           <Mic size={17} aria-hidden="true" />{t(copy.record)}
         </button>
-        {level === 2 && <button className="lesson-secondary" type="button" aria-expanded={speaking} onClick={() => setSpeaking(!speaking)}>
+        {(conversation || level === 2) && <button className="lesson-secondary" type="button" aria-expanded={speaking} onClick={() => setSpeaking(!speaking)}>
           <MessageCircle size={17} aria-hidden="true" />{t(copy.chat)}
         </button>}
       </div>
       {shadowing && <section className="panel">
         {target && <p lang="zh-Hans" dir="ltr">{target}</p>}
         <LessonRecorder onRecordingStart={() => { stopPlayback(); resetRecognition(); }}
-          onRecorded={level === 2 ? setRecording : undefined}
-          extraAction={level === 2 && recording && <button type="button" className="lesson-secondary"
+          onRecorded={setRecording}
+          extraAction={recording && <button type="button" className="lesson-secondary"
             disabled={recognizing} onClick={() => void transcribe()}>{recognizing ? "…" : t(copy.transcribe)}</button>}
           t={{
-          recordingPrivacy: t(level === 2 ? copy.recognitionPrivacy : copy.note), recorderUnavailable: t(copy.micError), recordError: t(copy.micError),
+          recordingPrivacy: t(copy.recognitionPrivacy), recorderUnavailable: t(copy.micError), recordError: t(copy.micError),
           record: t(copy.start), stop: t(copy.stop), requesting: t(copy.request), recording: t(copy.active), playback: t(copy.replay),
         }} />
         {recognitionError && <p role="alert">{t(copy.recognitionUnavailable)}</p>}
         {recognized && <p role="status">{t(copy.transcript)} <bdi lang="zh-Hans" dir="ltr">{recognized}</bdi></p>}
       </section>}
-      {speaking && <Hsk2Conversation language={language} showTranslation={showTranslation} onHear={(choice) => void play("", choice)} />}
+      {speaking && (conversation ?? (level === 2 && <Hsk2Conversation language={language} showTranslation={showTranslation} onHear={(choice) => void play("", choice)} />))}
     </article>
   );
 }

@@ -1,3 +1,4 @@
+import { hsk1Published } from "@/lib/curriculum/hsk1-beta";
 import { isSessionId, maxAudioBytes } from "@/lib/practice";
 import { practiceServices, recognizeMandarin, synthesizeMandarin } from "@/lib/practice-provider";
 import { authorizePractice, boundedPracticeBody, practiceFailure as fail, readPracticeJson } from "@/lib/practice-request";
@@ -31,7 +32,7 @@ export async function POST(request: Request) {
       const extension = extensions.get(audio.type.split(";")[0].toLowerCase());
       if (!extension) return fail(415);
       const session = await loadPractice(database, user.id, id);
-      if (!session || session.ended) return fail(404);
+      if (!session || session.ended || session.level !== "1" || (session.kind === "topic" && !await hsk1Published())) return fail(404);
       if (!await consumeQuota(database, user.id, "asr")) return fail(429);
 
       const { rows: [consent] } = await database.query<{ id: string }>(

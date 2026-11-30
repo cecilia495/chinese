@@ -50,7 +50,7 @@ export async function savePreferences(form: FormData) {
   }
 
   if (form.get("entry") === "learning") redirect(`/learn/topics?level=${level === "7–9" ? "7" : level}`);
-  redirect(form.get("entry") === "speaking" ? "/topics#restaurant-practice" : "/");
+  redirect(form.get("entry") === "speaking" ? "/learn/hsk1?mode=conversation" : "/");
 }
 
 export async function saveSupportLanguage(value: unknown) {

@@ -1,8 +1,5 @@
-import { getViewer } from "@/lib/preferences";
-import { PilotLesson } from "../pilot/pilot-lesson";
+import { redirect } from "next/navigation";
 
-export default async function Hsk3Page() {
-  const viewer = await getViewer();
-  return <PilotLesson level={3} supportLanguage={viewer.supportLanguage ?? viewer.preferences.locale}
-    saveToAccount={Boolean(viewer.user && !viewer.needsSetup)} />;
+export default function Hsk3Page() {
+  redirect("/learn/topics?level=3");
 }
