@@ -33,6 +33,9 @@ try {
   await page.locator("#level").selectOption("2");
   await page.locator("form.preferences button[type=submit]").click();
   await page.waitForURL(base + "/");
+  await page.goto(base + "/");
+  assert.equal(await page.locator(".student-mobile-nav:visible").count(), 1);
+  assert.equal(await page.locator(".site-footer:visible").count(), 0);
   await page.goto(base + "/learn/hsk1");
   await page.waitForURL("**/learn/topics?level=1");
   assert.equal(await page.getByRole("link", { name: "开始学习", exact: true }).count(), 0);
@@ -156,7 +159,7 @@ try {
     const result = await post(student, "/api/practice", { action: "start", kind, retryOf });
     assert.equal(result.status(), 200);
     const { session } = await result.json();
-    assert.equal(session.level, "1");
+    assert.equal(session.level, kind === "topic" ? "1" : "2");
     return session;
   };
   const session = await start("topic");
@@ -181,6 +184,7 @@ try {
   await returning.goto(base + "/learn/hsk1");
   assert.equal(await returning.locator("article").getAttribute("lang"), "fr");
   await returning.goto(base + "/progress");
+  await returning.locator('a[href="/learn/course/test-tea"]').waitFor();
   await returning.getByText("老师布置", { exact: false }).waitFor();
   await admin.goto(base + "/teacher/courses");
   await admin.getByText(/已访问/).waitFor();

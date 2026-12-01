@@ -1,3 +1,4 @@
+import { isLevel } from "@/lib/learner";
 import { hsk1Published } from "@/lib/curriculum/hsk1-beta";
 import { hsk1Phrase } from "@/lib/hsk1-dialogue";
 import { getDiningLesson } from "@/lib/dining";
@@ -22,6 +23,8 @@ export async function POST(request: Request) {
     if (input.action === "start") {
       if (!practiceServices().model) return fail(503);
       if (!isKind(input.kind)) return fail(400);
+      if (input.level !== undefined && !isLevel(input.level)) return fail(400);
+      const level = input.kind === "topic" ? "1" : input.level ?? preferences.level;
       const lesson = getDiningLesson("1");
       if (input.kind === "topic" && (!lesson || !await hsk1Published())) return fail(404);
       let retry: { id: string; prompt: string } | undefined;
@@ -38,7 +41,7 @@ export async function POST(request: Request) {
         `INSERT INTO practice_sessions (user_id, kind, topic_id, hsk_level, interface_language, feedback_mode, opening, voice_id, speech_rate, retry_of)
          SELECT user_id, $2, $3, $4, $5, default_feedback_mode, $6, voice_id, speech_rate, $7
          FROM learner_profiles WHERE user_id = $1 RETURNING id`,
-        [user.id, input.kind, input.kind === "topic" ? "dining" : null, "1", preferences.locale, opening, retry?.id ?? null],
+        [user.id, input.kind, input.kind === "topic" ? "dining" : null, level, preferences.locale, opening, retry?.id ?? null],
       );
       return Response.json({ session: await loadPractice(database, user.id, rows[0].id) });
     }
@@ -47,7 +50,7 @@ export async function POST(request: Request) {
     const session = await loadPractice(database, user.id, input.id);
     if (!session) return fail(404);
     if (input.action === "load") return Response.json({ session });
-    if (session.level !== "1" || (session.kind === "topic" && !await hsk1Published())) return fail(404);
+    if (session.kind === "topic" && (session.level !== "1" || !await hsk1Published())) return fail(404);
     if (session.ended || input.revision !== session.revision) return fail(409);
 
     let saved: boolean;

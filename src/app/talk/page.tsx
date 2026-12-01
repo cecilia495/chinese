@@ -9,7 +9,7 @@ import { PartnerPresence } from "../practice/partner-presence";
 import { Conversation } from "../practice/conversation";
 
 export default async function TalkPage({ searchParams }: { searchParams: Promise<{ mode?: string }> }) {
-  const { preferences: { locale }, user, needsSetup, accountsEnabled } = await getViewer();
+  const { preferences: { locale, level }, user, needsSetup, accountsEnabled } = await getViewer();
   if (needsSetup) redirect("/settings");
   const kind = (await searchParams).mode === "call" ? "call" : "chat";
   const t = dictionaries[locale];
@@ -25,7 +25,7 @@ export default async function TalkPage({ searchParams }: { searchParams: Promise
         <Link className="lesson-secondary" aria-current={kind === "call" ? "page" : undefined} href="/talk?mode=call">{p.call}</Link>
       </nav>
       {user && services.model
-        ? <Conversation key={`${kind}-1`} level="1" kind={kind} viewerKey={user.id} locale={locale} voice={services} />
+        ? <Conversation key={`${kind}-${level}`} level={level} kind={kind} viewerKey={user.id} locale={locale} voice={services} />
         : <PracticeAccess locale={locale} account={Boolean(user)} configured={accountsEnabled && services.model}>
             <PartnerPresence locale={locale} activity="unavailable" />
           </PracticeAccess>}

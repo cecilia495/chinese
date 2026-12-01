@@ -20,7 +20,7 @@ export async function POST(request: Request) {
     const services = practiceServices();
 
     if (request.headers.get("content-type")?.startsWith("multipart/form-data;")) {
-      if (!services.asr) return fail(503);
+      if (!services.asr) return Response.json({ ok: false, code: "ASR_NOT_CONFIGURED" }, { status: 503 });
       // Keep the multipart request below the Vercel Function payload limit.
       const body = boundedPracticeBody(request, maxAudioBytes + 2048);
       if (!body) return fail(413);
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
       const extension = extensions.get(audio.type.split(";")[0].toLowerCase());
       if (!extension) return fail(415);
       const session = await loadPractice(database, user.id, id);
-      if (!session || session.ended || session.level !== "1" || (session.kind === "topic" && !await hsk1Published())) return fail(404);
+      if (!session || session.ended || (session.kind === "topic" && (session.level !== "1" || !await hsk1Published()))) return fail(404);
       if (!await consumeQuota(database, user.id, "asr")) return fail(429);
 
       const { rows: [consent] } = await database.query<{ id: string }>(
@@ -59,7 +59,7 @@ export async function POST(request: Request) {
       return Response.json({ text, transcriptionId, research });
     }
 
-    if (!services.tts) return fail(503);
+    if (!services.tts) return Response.json({ ok: false, code: "TTS_NOT_CONFIGURED" }, { status: 503 });
     const input = await readPracticeJson(request);
     if (!input || !isSessionId(input.id) || !Number.isInteger(input.position)) return fail(400);
     const session = await loadPractice(database, user.id, input.id);

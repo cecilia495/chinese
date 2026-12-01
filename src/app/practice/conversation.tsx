@@ -301,7 +301,7 @@ export function Conversation({ locale, viewerKey, level, kind, voice, topic }: P
         {error && <p className="form-error" role="alert">{error}</p>}
         {resumeId && !error && <p className="form-error" role="alert">{t.error}</p>}
         <button type="button" className="button" disabled={busy || loading}
-          onClick={() => resumeId ? run("load", { id: resumeId }) : run("start", { kind })}>
+          onClick={() => resumeId ? run("load", { id: resumeId }) : run("start", { kind, level })}>
           {busy || loading ? t.working : resumeId ? t.resume : t.start}
         </button>
         {audio}

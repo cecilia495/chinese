@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { betaCourse, hsk1Published } from "@/lib/curriculum/hsk1-beta";
+import { publicCatalogCopy } from "@/lib/curriculum/public-catalog-copy";
+import { languages, type Localized } from "../learn/pilot/content";
 import { getDatabase } from "@/lib/db";
 import { getDiningLesson } from "@/lib/dining";
 import { dictionaries } from "@/lib/i18n";
@@ -9,7 +11,7 @@ import { getLearningProgress } from "@/lib/learning-store";
 import { getViewer } from "@/lib/preferences";
 
 export default async function ProgressPage() {
-  const { user, accountsEnabled, needsSetup, preferences: { locale, level } } = await getViewer();
+  const { user, accountsEnabled, needsSetup, supportLanguage, preferences: { locale, level } } = await getViewer();
   if (needsSetup) redirect("/settings");
   const t = dictionaries[locale];
   const learning = learningCopy[locale];
@@ -25,6 +27,13 @@ export default async function ProgressPage() {
        AND EXISTS (SELECT 1 FROM practice_turns WHERE session_id = practice_sessions.id)
      ORDER BY ended_at DESC LIMIT 8`, [user.id],
   ) : null;
+  const courseHistory = user && database ? await database.query<{ id: string; level: number; title: Localized }>(
+    `SELECT v.lesson_id AS id, d.level, d.content->'lesson'->'title' AS title
+     FROM curriculum_lesson_views v JOIN curriculum_lesson_releases r USING (lesson_id)
+     JOIN curriculum_lesson_revisions d USING (lesson_id, revision)
+     WHERE v.user_id = $1 ORDER BY v.first_viewed_at DESC LIMIT 12`, [user.id],
+  ) : null;
+  const languageIndex = languages.indexOf(supportLanguage ?? locale);
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
   const minutes = new Intl.NumberFormat(locale, { style: "unit", unit: "minute", unitDisplay: "short" });
   const seconds = new Intl.NumberFormat(locale, { style: "unit", unit: "second", unitDisplay: "short" });
@@ -45,16 +54,24 @@ export default async function ProgressPage() {
   return (
     <section className="subpage lesson">
       <Link className="back" href="/">{t.back}</Link>
-      <h1>{t.progress}</h1>
+      <h1>{locale === "zh" ? "我的学习" : "My learning"}</h1>
+      <nav className="lesson-actions" aria-label={t.personal}>
+        <Link className="lesson-secondary" href="/curriculum/words">{publicCatalogCopy[locale].title}</Link>
+        <Link className="lesson-secondary" href="/vocabulary">{t.vocabulary}</Link>
+        {accountsEnabled && <Link className="lesson-secondary" href="/account">{t.account.title}</Link>}
+      </nav>
       {progress && stats ? (
         <div className="panel">
           <p className="status">{t.level} · HSK {level}</p>
           <h2>{learning.topics}</h2>
           {assigned && <p>{locale === "zh" ? "老师布置" : "Assigned"} · <Link href={betaCourse.href}>{getDiningLesson("1")?.title[locale]}</Link></p>}
           {betaVisited && <p><Link href={betaCourse.href}>HSK 1 · {getDiningLesson("1")?.title[locale]}</Link></p>}
+          {!!courseHistory?.rows.length && <ul className="learning-list">{courseHistory.rows.map((course) => (
+            <li key={course.id}><Link href={`/learn/course/${course.id}`}>HSK {course.level} · {course.title[languageIndex]}</Link></li>
+          ))}</ul>}
           {progress.levels.length
             ? <ul>{progress.levels.map((level) => <li key={level}>HSK {level} · {getDiningLesson(level)?.title[locale]}</li>)}</ul>
-            : <p>{learning.noHistory}</p>}
+            : !betaVisited && !courseHistory?.rows.length && <p>{learning.noHistory}</p>}
           <dl className="progress-list">
             {stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
           </dl>
@@ -68,7 +85,6 @@ export default async function ProgressPage() {
             </li>)}
           </ul>}
           <div className="lesson-actions">
-            <Link className="lesson-secondary" href="/vocabulary">{t.vocabulary}</Link>
             <Link className="lesson-secondary" href="/learn/topics">{t.modes.learn.title}</Link>
           </div>
         </div>
